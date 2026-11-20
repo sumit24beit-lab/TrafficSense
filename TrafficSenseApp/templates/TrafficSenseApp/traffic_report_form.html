@@ -1,0 +1,292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Report Traffic | TrafficSense</title>
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/animations.css' %}">
+</head>
+<body>
+<header>
+    <div class="navbar container">
+        <h1>TrafficSense</h1>
+        <nav class="nav-links">
+            <a href="{% url 'index' %}">Home</a>
+            <a href="{% url 'upload' %}">Traffic Analytics</a>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+        </nav>
+    </div>
+</header>
+<main class="container traffic-report-page">
+    <!-- PAGE INTRODUCTION -->
+    <section class="report-hero">
+        <span class="report-eyebrow">
+            <span class="report-eyebrow-dot"></span>
+            CITIZEN TRAFFIC REPORTING
+        </span>
+        <h2>Help others navigate better.</h2>
+        <p>
+            Share what is happening on the road.
+            Your traffic observations can help other citizens
+            make more informed travel decisions.
+        </p>
+        <div class="report-hero-meta">
+            <span>Community-powered reporting</span>
+            <span class="meta-divider"></span>
+            <span>Reports expire after 2 hours by default</span>
+        </div>
+    </section>
+    <!-- REPORT FORM AND GUIDANCE -->
+    <section class="report-layout">
+        <!-- MAIN REPORT FORM -->
+        <article class="traffic-report-card">
+            <div class="report-card-heading">
+                <div>
+                    <span class="report-card-eyebrow">NEW REPORT</span>
+                    <h3>Traffic situation details</h3>
+                    <p>
+                        Provide accurate details about what
+                        you are experiencing on the road.
+                    </p>
+                </div>
+                <span class="report-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18"/>
+                        <path d="M5 8h14"/>
+                        <path d="M5 16h14"/>
+                        <path d="M7 3l-2 5"/>
+                        <path d="M17 3l2 5"/>
+                    </svg>
+                </span>
+            </div>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="report-message" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            <form method="POST" class="traffic-report-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="report-error-box" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                <!-- LOCATION -->
+                <div class="report-field">
+                    <label for="{{ form.location_name.id_for_label }}">
+                        Location
+                        <span class="required-mark">*</span>
+                    </label>
+                    {{ form.location_name }}
+                    <small>
+                        Enter a road, junction, landmark or area name.
+                    </small>
+                    {% for error in form.location_name.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                <!-- COORDINATES -->
+                <div class="report-field">
+                    <div class="field-label-row">
+                        <label>Geographic Coordinates</label>
+                        <span class="optional-tag">OPTIONAL</span>
+                    </div>
+                    <div class="report-field-grid">
+                        <div>
+                            <label for="{{ form.latitude.id_for_label }}">
+                                Latitude
+                            </label>
+                            {{ form.latitude }}
+                            {% for error in form.latitude.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        <div>
+                            <label for="{{ form.longitude.id_for_label }}">
+                                Longitude
+                            </label>
+                            {{ form.longitude }}
+                            {% for error in form.longitude.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <small>
+                        Provide both coordinates together or leave both empty.
+                    </small>
+                </div>
+                <!-- TRAFFIC TYPE -->
+                <div class="report-field-grid report-choice-grid">
+                    <div class="report-field">
+                        <label for="{{ form.report_type.id_for_label }}">
+                            Traffic Situation
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        {{ form.report_type }}
+
+                        {% for error in form.report_type.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="report-field">
+
+                        <label for="{{ form.severity.id_for_label }}">
+                            Traffic Severity
+                        </label>
+
+                        {{ form.severity }}
+
+                        {% for error in form.severity.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+                <div class="report-field">
+
+                    <label for="{{ form.description.id_for_label }}">
+                        Additional Description
+                        <span class="optional-tag">OPTIONAL</span>
+                    </label>
+
+                    {{ form.description }}
+
+                    <small>
+                        Add useful details such as delays, road conditions
+                        or which direction is affected.
+                    </small>
+
+                    {% for error in form.description.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- SUBMISSION -->
+                <div class="report-submit-section">
+
+                    <p>
+                        Please ensure the information reflects
+                        what you actually observed.
+                    </p>
+
+                    <button type="submit" class="report-submit-btn">
+                        Submit Traffic Report
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </article>
+
+
+        <!-- RIGHT SIDE INFORMATION -->
+        <aside class="report-guidance">
+
+            <article class="guidance-card">
+
+                <span class="guidance-eyebrow">REPORTING GUIDE</span>
+
+                <h3>Make your report useful.</h3>
+
+                <p>
+                    A few accurate details can make a traffic
+                    report more helpful to other road users.
+                </p>
+
+                <div class="guidance-item">
+                    <span class="guidance-number">01</span>
+                    <div>
+                        <strong>Be specific</strong>
+                        <p>
+                            Mention a recognizable road,
+                            landmark or junction.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="guidance-item">
+                    <span class="guidance-number">02</span>
+                    <div>
+                        <strong>Choose the right severity</strong>
+                        <p>
+                            Report the level of disruption
+                            you are actually observing.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="guidance-item">
+                    <span class="guidance-number">03</span>
+                    <div>
+                        <strong>Add useful context</strong>
+                        <p>
+                            Describe delays, obstructions
+                            or affected road directions.
+                        </p>
+                    </div>
+                </div>
+
+            </article>
+
+
+            <article class="guidance-notice">
+
+                <span class="notice-icon" aria-hidden="true">i</span>
+
+                <div>
+                    <strong>About report validity</strong>
+
+                    <p>
+                        Traffic reports remain active for
+                        two hours by default. Expired reports
+                        remain stored for historical purposes.
+                    </p>
+                </div>
+
+            </article>
+
+
+            <article class="guidance-safety">
+
+                <strong>A quick reminder</strong>
+
+                <p>
+                    TrafficSense reports are community observations,
+                    not verified live traffic alerts or an emergency
+                    response service. Never submit reports while driving.
+                </p>
+
+            </article>
+
+        </aside>
+
+    </section>
+
+</main>
+
+
+<footer>
+    <p>&copy; TrafficSense. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

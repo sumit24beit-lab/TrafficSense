@@ -1,0 +1,313 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="utf-8">
+    <title>TrafficSense - Historical Traffic Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+          href="{% static 'TrafficSenseApp/css/base.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'TrafficSenseApp/css/components.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'TrafficSenseApp/css/animations.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'TrafficSenseApp/css/kaggle-dashboard.css' %}">
+</head>
+
+<body>
+
+<header>
+    <div class="navbar container">
+        <h1>TrafficSense</h1>
+
+        <nav class="nav-links">
+            <a href="{% url 'index' %}">Home</a>
+            <a href="{% url 'upload' %}">Upload</a>
+            <a href="{% url 'demo' %}">Explore Demo</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container kaggle-main">
+
+    <!-- PAGE INTRODUCTION -->
+    <section class="kaggle-hero">
+
+        <div>
+            <span class="kaggle-eyebrow">
+                HISTORICAL TRAFFIC DATA
+            </span>
+
+            <h2>Traffic Volume Explorer</h2>
+
+            <p>
+                Explore historical vehicle patterns, compare monitored
+                junctions and understand how traffic volume changes
+                throughout the day and week.
+            </p>
+
+            <p class="kaggle-period">
+                Dataset period: {{ dataset_period }}
+            </p>
+        </div>
+
+        <div class="kaggle-data-badge">
+            <span></span>
+            Historical Dataset
+        </div>
+
+    </section>
+
+
+    <!-- DATASET NOTICE -->
+    <section class="kaggle-notice">
+        <strong>About this demonstration</strong>
+
+        <p>
+            This dashboard uses historical vehicle-count observations.
+            It does not display live traffic conditions. Junction
+            identifiers are dataset labels, not verified geographic
+            locations.
+        </p>
+    </section>
+
+
+    <!-- KPI CARDS -->
+    <section class="kaggle-kpi-grid">
+
+        <article class="kaggle-kpi-card">
+            <span class="kaggle-kpi-label">
+                Total Observations
+            </span>
+
+            <h3>{{ kpis.total_observations }}</h3>
+
+            <p>Hourly traffic records</p>
+        </article>
+
+
+        <article class="kaggle-kpi-card">
+            <span class="kaggle-kpi-label">
+                Monitored Junctions
+            </span>
+
+            <h3>{{ kpis.junction_count }}</h3>
+
+            <p>Distinct junction identifiers</p>
+        </article>
+
+
+        <article class="kaggle-kpi-card">
+            <span class="kaggle-kpi-label">
+                Average Vehicle Count
+            </span>
+
+            <h3>{{ kpis.average_vehicles_per_observation }}</h3>
+
+            <p>Per hourly observation</p>
+        </article>
+
+
+        <article class="kaggle-kpi-card">
+            <span class="kaggle-kpi-label">
+                Highest Recorded Volume
+            </span>
+
+            <h3>{{ kpis.highest_observed_volume }}</h3>
+
+            <p>Vehicles in one observation</p>
+        </article>
+
+    </section>
+
+
+    <!-- KEY FINDINGS -->
+    <section class="kaggle-insights">
+
+        <div class="kaggle-section-heading">
+            <h2>Key Traffic Findings</h2>
+
+            <p>
+                Highlights calculated from the historical dataset.
+            </p>
+        </div>
+
+        <div class="kaggle-insight-grid">
+
+            <article class="kaggle-insight-card">
+                <span>Busiest Junction</span>
+
+                <h3>{{ kpis.busiest_junction }}</h3>
+
+                <p>
+                    Average: {{ kpis.busiest_junction_average }}
+                    vehicles per observation.
+                </p>
+            </article>
+
+
+            <article class="kaggle-insight-card">
+                <span>Busiest Hour</span>
+
+                <h3>{{ kpis.busiest_hour }}</h3>
+
+                <p>
+                    Average: {{ kpis.busiest_hour_average }}
+                    vehicles.
+                </p>
+            </article>
+
+
+            <article class="kaggle-insight-card">
+                <span>Busiest Weekday</span>
+
+                <h3>{{ kpis.busiest_weekday }}</h3>
+
+                <p>
+                    Average: {{ kpis.busiest_weekday_average }}
+                    vehicles.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- INTERACTIVE CHARTS -->
+    <section class="kaggle-charts-section">
+
+        <div class="kaggle-section-heading">
+            <h2>Traffic Analytics</h2>
+
+            <p>
+                Explore the historical traffic patterns using
+                interactive charts.
+            </p>
+        </div>
+
+
+        <div class="kaggle-chart-grid">
+
+            <!-- HOURLY TRAFFIC -->
+            <article class="kaggle-chart-card">
+                <div class="kaggle-chart-heading">
+                    <h3>Hourly Traffic Pattern</h3>
+
+                    <p>
+                        Average vehicle volume across the 24 hours
+                        of a day.
+                    </p>
+                </div>
+
+                {{ charts.hourly_traffic|safe }}
+            </article>
+
+
+            <!-- JUNCTION COMPARISON -->
+            <article class="kaggle-chart-card">
+                <div class="kaggle-chart-heading">
+                    <h3>Junction Comparison</h3>
+
+                    <p>
+                        Compare average vehicle counts across
+                        the four monitored junctions.
+                    </p>
+                </div>
+
+                {{ charts.junction_comparison|safe }}
+            </article>
+
+
+            <!-- WEEKDAY ANALYSIS -->
+            <article class="kaggle-chart-card">
+                <div class="kaggle-chart-heading">
+                    <h3>Weekday Traffic Pattern</h3>
+
+                    <p>
+                        Understand how average vehicle volume
+                        varies across weekdays.
+                    </p>
+                </div>
+
+                {{ charts.weekday_traffic|safe }}
+            </article>
+
+
+            <!-- MONTHLY TRENDS -->
+            <article class="kaggle-chart-card">
+                <div class="kaggle-chart-heading">
+                    <h3>Monthly Traffic Trends</h3>
+
+                    <p>
+                        Observe historical monthly changes
+                        for each junction.
+                    </p>
+                </div>
+
+                {{ charts.monthly_traffic|safe }}
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- INTERPRETATION NOTE -->
+    <section class="kaggle-methodology">
+
+        <h2>Understanding the Data</h2>
+
+        <p>
+            Vehicle count represents the number of vehicles recorded
+            in an hourly observation. A higher vehicle count does not
+            automatically indicate congestion because road capacity
+            and vehicle speed are not available in this dataset.
+        </p>
+
+        <p>
+            These results describe historical observations and should
+            not be interpreted as real-time traffic conditions or
+            geographic traffic measurements.
+        </p>
+
+        <p>
+            Dataset:
+            <a href="https://www.kaggle.com/datasets/fedesoriano/traffic-prediction-dataset"
+               target="_blank"
+               rel="noopener noreferrer">
+                Traffic Prediction Dataset - Kaggle
+            </a>
+        </p>
+
+    </section>
+
+
+    <!-- ACTIONS -->
+    <section class="kaggle-actions">
+
+        <a href="{% url 'upload' %}" class="btn btn-primary">
+            Analyze Your Own Dataset
+        </a>
+
+        <a href="{% url 'index' %}" class="btn btn-accent">
+            Back to Home
+        </a>
+
+    </section>
+
+</main>
+
+
+<footer>
+    <p>&copy; TrafficSense. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

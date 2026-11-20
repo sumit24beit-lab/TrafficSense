@@ -1,0 +1,63 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Django database and uploaded files
+*.sqlite3
+media/
+
+# Next.js
+node_modules/
+.next/
+out/
+build/
+.vercel/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Private user uploads and generated analysis files
+/private_media/
+# Generated visualization outputs
+/charts/
+/kaggle_chart_previews/
+
+# Production static-file collection
+/staticfiles/
+
+# Testing and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated visualization outputs
+/charts/
+/kaggle_chart_previews/
+
+# Production static-file collection
+/staticfiles/
+
+# Testing and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local datasets - provenance or redistribution permission pending
+/TrafficSenseApp/datasets/kaggle/traffic.csv
+/TrafficSenseApp/datasets/traffic_data.csv
+# Geographical boundary datasets - source/licence unverified
+/TrafficSenseApp/static/TrafficSenseApp/data/*.geojson

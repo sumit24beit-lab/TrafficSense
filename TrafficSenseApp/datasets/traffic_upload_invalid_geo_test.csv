@@ -1,0 +1,20 @@
+date,time,location,zone,vehicle_count,avg_speed,road_type,is_peak,weather,congestion_level, latitude, longitude
+2026-01-01,08:00,Pune Central,Zone A,320,18,Urban,Yes,Clear,High,95.0000,73.8567
+2026-01-01,09:00,Pune Central,Zone A,450,14,Urban,Yes,Clear,High,95.0000,73.8567
+2026-01-01,11:00,Pune Central,Zone A,260,28,Urban,No,Clear,Medium,95.0000,73.8567
+2026-01-01,18:00,Pune Central,Zone A,500,12,Urban,Yes,Clear,Severe,95.0000,73.8567
+
+2026-01-01,08:00,Kamothe,Zone B,280,22,IT Corridor,Yes,Clear,Medium,19.0167,73.0833
+2026-01-01,09:00,Kamothe,Zone B,390,18,IT Corridor,Yes,Clear,High,19.0167,73.0833
+2026-01-01,17:00,Kamothe,Zone B,420,16,IT Corridor,Yes,Clear,High,19.0167,73.0833
+2026-01-01,20:00,Kamothe,Zone B,210,30,IT Corridor,No,Clear,Low,19.0167,73.0833
+
+2026-01-02,08:00,Thane,Zone C,480,10,Bus Terminal,Yes,Clear,Severe,19.2183,72.9781
+2026-01-02,09:00,Thane,Zone C,520,9,Bus Terminal,Yes,Clear,Severe,19.2183,72.9781
+2026-01-02,14:00,Thane,Zone C,300,20,Bus Terminal,No,Clear,Medium,19.2183,72.9781
+2026-01-02,19:00,Thane,Zone C,550,8,Bus Terminal,Yes,Clear,Severe,19.2183,72.9781
+
+2026-01-02,08:00,Panvel,Zone D,220,26,Residential,Yes,Clear,Medium,18.9894,73.1175
+2026-01-02,10:00,Panvel,Zone D,180,32,Residential,No,Clear,Low,18.9894,73.1175
+2026-01-02,18:00,Panvel,Zone D,260,22,Residential,Yes,Clear,Medium,18.9894,73.1175
+2026-01-02,21:00,Panvel,Zone D,150,35,Residential,No,Clear,Low,18.9894,73.1175

@@ -1,0 +1,70 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}TrafficSense - Home{% endblock %}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/base.css' %}"/>
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/animations.css' %}">
+</head>
+<body>
+
+<header>
+  <div class="navbar container">
+    <h1>TrafficSense</h1>
+    <nav class="nav-links">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'upload' %}">Upload</a>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="hero">
+    <h2>Understand Traffic. Reduce Congestion.</h2>
+    <p>Analyze traffic datasets to discover congestion patterns and trends.</p>
+
+    <div class="hero-actions">
+      <a href="{% url 'demo' %}" class="btn btn-accent">
+        Explore Demo
+      </a>
+
+      <a href="{% url 'upload' %}" class="btn btn-primary">
+        Upload Your Dataset
+      </a>
+    </div>
+
+    <p class="demo-note">
+      Explore TrafficSense using sample historical traffic data.
+      No file upload required. This is not live traffic information.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="dashboard-grid">
+      <div class="card">Data Analysis</div>
+      <div class="card">Traffic Trends</div>
+      <div class="card">Actionable Insights</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>© TrafficSense Project</footer>
+
+<script src="{% static 'TrafficSenseApp/js/main.js' %}"></script>
+</body>
+</html>

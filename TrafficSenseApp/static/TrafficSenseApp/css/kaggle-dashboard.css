@@ -1,0 +1,290 @@
+
+.kaggle-main {
+    padding-top: 36px;
+    padding-bottom: 60px;
+}
+
+.kaggle-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.kaggle-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #2563eb;
+}
+
+.kaggle-hero h2 {
+    margin-bottom: 12px;
+    font-size: clamp(28px, 4vw, 40px);
+}
+
+.kaggle-hero > div:first-child > p {
+    max-width: 720px;
+    line-height: 1.7;
+}
+
+.kaggle-period {
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kaggle-data-badge {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border: 1px solid #dbeafe;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kaggle-data-badge span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2563eb;
+}
+
+.kaggle-notice {
+    padding: 18px 20px;
+    margin-bottom: 26px;
+    border-left: 4px solid #3b82f6;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e3a5f;
+}
+
+.kaggle-notice strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.kaggle-notice p {
+    margin: 0;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.kaggle-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 38px;
+}
+
+.kaggle-kpi-card,
+.kaggle-insight-card,
+.kaggle-chart-card,
+.kaggle-methodology {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #e5eaf0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.kaggle-kpi-label {
+    display: block;
+    margin-bottom: 14px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.kaggle-kpi-card h3 {
+    margin: 0 0 8px;
+    color: #172554;
+    font-size: 30px;
+    overflow-wrap: anywhere;
+}
+
+.kaggle-kpi-card p,
+.kaggle-insight-card p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.kaggle-section-heading {
+    margin-bottom: 18px;
+}
+
+.kaggle-section-heading h2 {
+    margin-bottom: 7px;
+}
+
+.kaggle-section-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.kaggle-insights {
+    margin-bottom: 40px;
+}
+
+.kaggle-insight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.kaggle-insight-card span {
+    display: block;
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.kaggle-insight-card h3 {
+    margin-bottom: 9px;
+    color: #1e40af;
+    font-size: 24px;
+}
+
+.kaggle-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.kaggle-chart-card {
+    overflow: hidden;
+}
+
+.kaggle-chart-heading {
+    margin-bottom: 8px;
+}
+
+.kaggle-chart-heading h3 {
+    margin-bottom: 7px;
+}
+
+.kaggle-chart-heading p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.kaggle-chart-card .plotly-graph-div {
+    max-width: 100%;
+}
+
+.kaggle-methodology {
+    margin-top: 36px;
+    line-height: 1.7;
+}
+
+.kaggle-methodology h2 {
+    margin-bottom: 14px;
+}
+
+.kaggle-methodology p {
+    margin-bottom: 12px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.kaggle-methodology a {
+    color: #2563eb;
+}
+
+.kaggle-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+@media (max-width: 900px) {
+    .kaggle-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kaggle-chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .kaggle-hero {
+        flex-direction: column;
+    }
+
+    .kaggle-kpi-grid,
+    .kaggle-insight-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kaggle-kpi-card,
+    .kaggle-insight-card,
+    .kaggle-chart-card {
+        padding: 16px;
+    }
+}
+
+
+/* Unified dashboard: custom CSV charts */
+
+.custom-chart-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.kaggle-methodology h3 {
+    margin-top: 22px;
+    margin-bottom: 10px;
+}
+
+.kaggle-methodology ul {
+    padding-left: 22px;
+    margin-bottom: 16px;
+    line-height: 1.8;
+}
+
+.kaggle-actions form {
+    margin: 0;
+}
+
+.kaggle-actions {
+    align-items: center;
+}
+
+@media print {
+    header,
+    footer,
+    .kaggle-actions {
+        display: none !important;
+    }
+
+    .kaggle-main {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .kaggle-chart-card,
+    .kaggle-kpi-card,
+    .kaggle-insight-card,
+    .kaggle-methodology {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}

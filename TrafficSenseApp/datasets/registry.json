@@ -1,0 +1,46 @@
+{
+    "schema_version": "1.0",
+    "datasets": [
+        {
+            "id": "kaggle_traffic_prediction",
+            "name": "Historical Junction Traffic Dataset",
+            "description": "Historical hourly vehicle-count observations collected across four numbered traffic junctions.",
+            "source": "Kaggle - fedesoriano",
+            "source_url": "https://www.kaggle.com/datasets/fedesoriano/traffic-prediction-dataset",
+            "attribution": "Original dataset by fedesoriano on Kaggle.",
+            "record_count": 48120,
+            "geographic_coverage": {
+                "country": null,
+                "level": "none",
+                "states": [],
+                "cities": [],
+                "regions": [],
+                "locations": []
+            },
+            "date_range": {
+                "start": "2015-11-01",
+                "end": "2017-06-30"
+            },
+            "data_type": "historical_observations",
+            "coordinates": {
+                "available": false,
+                "latitude_field": null,
+                "longitude_field": null
+            },
+            "available_analyses": [
+                "hourly_trends",
+                "junction_comparison",
+                "weekday_analysis",
+                "monthly_analysis"
+            ],
+            "limitations": [
+                "Historical dataset; it does not provide live traffic conditions.",
+                "The four junction identifiers do not contain verified geographical locations.",
+                "The dataset cannot be associated with any Indian state or city.",
+                "Vehicle counts alone do not establish traffic congestion levels.",
+                "The dataset should not be treated as representative of Indian traffic conditions."
+            ],
+            "status": "published"
+        }
+    ]
+}

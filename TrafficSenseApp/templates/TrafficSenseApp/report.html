@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8" />
+  <title>{% block title %}TrafficSense - Report{% endblock %}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/base.css' %}"/>
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/animations.css' %}">
+</head>
+<body>
+
+<header>
+  <div class="navbar container">
+    <h1>Traffic Report</h1>
+    <nav class="nav-links">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'upload' %}">Upload</a>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  {% if not data_available %}
+  <div class="empty-state">
+    <h2>No Report Generated</h2>
+    <p>Please analyze a dataset to generate the report.</p>
+  </div>
+  {% else %}
+
+  <section class="card">
+    <h3>Dataset Summary</h3>
+    <p>Total Records Analyzed: <strong>{{ kpis.total_congestion_events }}</strong></p>
+    <p>Average Traffic Volume: <strong>{{ kpis.average_value }}</strong></p>
+  </section>
+
+  <section class="card mt-2">
+    <h3>Dataset Summary</h3>
+    <ul>
+      <li>Peak congestion during <strong>{{ kpis.peak_hours }}</strong></li>
+      <li>Most congested zone: <strong>{{ kpis.most_congested_zone }}</strong></li>
+      <li>Least congested zone: <strong>{{ kpis.least_congested_zone }}</strong></li>
+    </ul>
+  </section>
+
+  <section class="card mt-2">
+    <h3>Conclusion</h3>
+    <p>Traffic congestion follows a predictable pattern with higher intensity during peak hours in urban zones. Proper planning and congestion management strategies can significantly reduce delays.</p>
+  </section>
+
+  <section>
+    <div>
+      <button class="btn btn-accent" id="btn-download">Download Report</button>
+      <button class="btn btn-accent" id="btn-export">Export PDF</button>
+      <button class="btn btn-accent" id="btn-share">Share</button>
+      <button class="btn btn-accent" id="btn-submit">Submit</button>
+    </div>
+  </section>
+{% endif %}
+
+</main>
+
+<footer></footer>
+
+<script>
+// DOWNLOAD REPORT
+document.getElementById("btn-download").addEventListener("click", () => {
+
+  const link = document.createElement("a");
+  link.href = "/media/reports/traffic_report.pdf"; // change later
+  link.download = "Traffic_Report.pdf";
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+});
+
+
+// EXPORT AS PDF
+document.getElementById("btn-export").addEventListener("click", () => {
+
+  window.print();
+
+});
+
+
+// SHARE LINK
+document.getElementById("btn-share").addEventListener("click", () => {
+
+  navigator.clipboard.writeText(window.location.href)
+    .then(() => {
+      alert("Link copied to clipboard!");
+    })
+    .catch(() => {
+      alert("Copy failed!");
+    });
+
+});
+
+
+// SUBMIT BUTTON
+document.getElementById("btn-submit").addEventListener("click", () => {
+
+  const btn = document.getElementById("btn-submit");
+
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+
+  setTimeout(() => {
+    alert("Submitted Successfully!");
+    btn.disabled = false;
+    btn.textContent = "Submit";
+  }, 1500);
+
+});
+
+</script>
+
+</body>
+</html>

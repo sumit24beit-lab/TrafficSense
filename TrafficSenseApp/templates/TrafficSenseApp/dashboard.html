@@ -1,0 +1,734 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+    <meta charset="utf-8">
+    <title>TrafficSense - Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/animations.css' %}">
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/kaggle-dashboard.css' %}">
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    />
+    <script
+        src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+</head>
+
+<body>
+
+<header>
+    <div class="navbar container">
+        <h1>TrafficSense</h1>
+
+        <nav class="nav-links">
+            <a href="{% url 'index' %}">Home</a>
+            <a href="{% url 'upload' %}">Upload Dataset</a>
+            <a href="#overview">Overview</a>
+            <a href="#insights">Insights</a>
+            <a href="#report">Report</a>
+        </nav>
+    </div>
+</header>
+
+
+<main class="container kaggle-main">
+
+    {% if not data_available %}
+
+        <section class="empty-state">
+            <h2>No Traffic Data Available</h2>
+
+            <p>
+                Upload a compatible traffic dataset or explore
+                the historical TrafficSense demonstration.
+            </p>
+
+            <a href="{% url 'upload' %}" class="btn btn-primary">
+                Choose Dataset
+            </a>
+        </section>
+
+    {% else %}
+
+        <!-- DASHBOARD INTRODUCTION -->
+        <section class="kaggle-hero" id="overview">
+
+            <div>
+                {% if data_source == 'kaggle' %}
+
+                    <span class="kaggle-eyebrow">
+                        HISTORICAL TRAFFIC DATA
+                    </span>
+
+                    <h2>Traffic Volume Explorer</h2>
+
+                    <p>
+                        Explore historical vehicle patterns,
+                        compare monitored junctions and understand
+                        how traffic volume changes throughout
+                        the day and week.
+                    </p>
+
+                    <p class="kaggle-period">
+                        Dataset period: {{ dataset_period }}
+                    </p>
+
+                {% else %}
+
+                    <span class="kaggle-eyebrow">
+                        CUSTOM DATASET ANALYSIS
+                    </span>
+
+                    <h2>Your Traffic Dashboard</h2>
+
+                    <p>
+                        Explore the traffic metrics, patterns and
+                        findings generated from your uploaded CSV
+                        dataset.
+                    </p>
+
+                    <p class="kaggle-period">
+                        Dataset: {{ dataset_name|default:"Uploaded CSV" }}
+                    </p>
+
+                {% endif %}
+            </div>
+
+            <div class="kaggle-data-badge">
+                <span></span>
+
+                {% if data_source == 'kaggle' %}
+                    Historical Dataset
+                {% else %}
+                    Uploaded Dataset
+                {% endif %}
+            </div>
+
+        </section>
+
+
+        <!-- DATASET NOTICE -->
+        <section class="kaggle-notice">
+
+            <strong>About this analysis</strong>
+
+            {% if data_source == 'kaggle' %}
+
+                <p>
+                    This dashboard uses historical vehicle-count
+                    observations. It does not display live traffic.
+                    Junction identifiers are dataset labels and
+                    are not verified geographic locations.
+                </p>
+
+            {% else %}
+
+                <p>
+                    These results are calculated from your uploaded
+                    CSV file. The accuracy and interpretation of
+                    the analysis depend on the data you provide.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- TRAFFIC OVERVIEW -->
+        <section class="kaggle-kpi-section">
+
+            <div class="kaggle-section-heading">
+                <h2>Traffic Overview</h2>
+                <p>Key measurements from the selected dataset.</p>
+            </div>
+
+
+            <div class="kaggle-kpi-grid">
+
+                {% if data_source == 'kaggle' %}
+
+                    <article class="kaggle-kpi-card">
+                        <span class="kaggle-kpi-label">
+                            Total Observations
+                        </span>
+
+                        <h3>{{ kpis.total_observations }}</h3>
+
+                        <p>Hourly traffic records</p>
+                    </article>
+
+
+                    <article class="kaggle-kpi-card">
+                        <span class="kaggle-kpi-label">
+                            Monitored Junctions
+                        </span>
+
+                        <h3>{{ kpis.junction_count }}</h3>
+
+                        <p>Distinct junction identifiers</p>
+                    </article>
+
+
+                    <article class="kaggle-kpi-card">
+                        <span class="kaggle-kpi-label">
+                            Average Vehicle Count
+                        </span>
+
+                        <h3>
+                            {{ kpis.average_vehicles_per_observation }}
+                        </h3>
+
+                        <p>Per hourly observation</p>
+                    </article>
+
+
+                    <article class="kaggle-kpi-card">
+                        <span class="kaggle-kpi-label">
+                            Highest Recorded Volume
+                        </span>
+
+                        <h3>{{ kpis.highest_observed_volume }}</h3>
+
+                        <p>Vehicles in one observation</p>
+                    </article>
+
+                {% else %}
+
+                    <article class="kaggle-kpi-card">
+                        <span class="kaggle-kpi-label">
+                            Total Records Analyzed
+                        </span>
+
+                        <h3>{{ kpis.total_congestion_events }}</h3>
+
+                        <p>Valid traffic records</p>
+                    </article>
+
+
+                    <article class="kaggle-kpi-card">
+                        <span class="kaggle-kpi-label">
+                            Average Traffic Volume
+                        </span>
+
+                        <h3>{{ kpis.average_value }}</h3>
+
+                        <p>Average vehicle count</p>
+                    </article>
+
+
+                    <article class="kaggle-kpi-card">
+                        <span class="kaggle-kpi-label">
+                            Highest Recorded Volume
+                        </span>
+
+                        <h3>{{ kpis.max_value }}</h3>
+
+                        <p>Maximum vehicle count</p>
+                    </article>
+
+
+                    <article class="kaggle-kpi-card">
+                        <span class="kaggle-kpi-label">
+                            Lowest Recorded Volume
+                        </span>
+
+                        <h3>{{ kpis.min_value }}</h3>
+
+                        <p>Minimum vehicle count</p>
+                    </article>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- TRAFFIC ANALYTICS -->
+        <section class="kaggle-charts-section">
+
+            <div class="kaggle-section-heading">
+                <h2>Traffic Analytics</h2>
+
+                <p>
+                    Explore visual patterns and comparisons
+                    generated from the selected dataset.
+                </p>
+            </div>
+
+
+            <div class="kaggle-chart-grid">
+
+                {% if data_source == 'kaggle' %}
+
+                    <!-- HOURLY TRAFFIC -->
+                    <article class="kaggle-chart-card">
+
+                        <div class="kaggle-chart-heading">
+                            <h3>Hourly Traffic Pattern</h3>
+
+                            <p>
+                                Average vehicle volume across
+                                the 24 hours of a day.
+                            </p>
+                        </div>
+
+                        {{ charts.hourly_traffic|safe }}
+
+                    </article>
+
+
+                    <!-- JUNCTION COMPARISON -->
+                    <article class="kaggle-chart-card">
+
+                        <div class="kaggle-chart-heading">
+                            <h3>Junction Comparison</h3>
+
+                            <p>
+                                Compare average vehicle counts
+                                across the monitored junctions.
+                            </p>
+                        </div>
+
+                        {{ charts.junction_comparison|safe }}
+
+                    </article>
+
+
+                    <!-- WEEKDAY ANALYSIS -->
+                    <article class="kaggle-chart-card">
+
+                        <div class="kaggle-chart-heading">
+                            <h3>Weekday Traffic Pattern</h3>
+
+                            <p>
+                                Compare average vehicle volume
+                                across the days of the week.
+                            </p>
+                        </div>
+
+                        {{ charts.weekday_traffic|safe }}
+
+                    </article>
+
+
+                    <!-- MONTHLY TRENDS -->
+                    <article class="kaggle-chart-card">
+
+                        <div class="kaggle-chart-heading">
+                            <h3>Monthly Traffic Trends</h3>
+
+                            <p>
+                                Observe monthly changes for
+                                each monitored junction.
+                            </p>
+                        </div>
+
+                        {{ charts.monthly_traffic|safe }}
+
+                    </article>
+
+                {% else %}
+
+                    <!-- CUSTOM CSV: MATPLOTLIB CHARTS -->
+                    <article class="kaggle-chart-card">
+                        <div class="kaggle-chart-heading">
+                            <h3>Traffic Trend Over Time</h3>
+                        </div>
+
+                        <img
+                            class="custom-chart-image"
+                            src="{{ MEDIA_URL }}charts/trend_over_time.png"
+                            alt="Traffic trend over time"
+                        >
+                    </article>
+
+
+                    <article class="kaggle-chart-card">
+                        <div class="kaggle-chart-heading">
+                            <h3>Zone-wise Traffic Comparison</h3>
+                        </div>
+
+                        <img
+                            class="custom-chart-image"
+                            src="{{ MEDIA_URL }}charts/zone_comparison.png"
+                            alt="Zone comparison"
+                        >
+                    </article>
+
+
+                    <article class="kaggle-chart-card">
+                        <div class="kaggle-chart-heading">
+                            <h3>Peak and Non-Peak Traffic</h3>
+                        </div>
+
+                        <img
+                            class="custom-chart-image"
+                            src="{{ MEDIA_URL }}charts/peak_vs_non_peak.png"
+                            alt="Peak versus non-peak traffic"
+                        >
+                    </article>
+
+
+                    <article class="kaggle-chart-card">
+                        <div class="kaggle-chart-heading">
+                            <h3>Congestion Categories</h3>
+                        </div>
+
+                        <img
+                            class="custom-chart-image"
+                            src="{{ MEDIA_URL }}charts/category.png"
+                            alt="Congestion categories"
+                        >
+                    </article>
+
+
+                    <article class="kaggle-chart-card">
+                        <div class="kaggle-chart-heading">
+                            <h3>Traffic Trend Projection</h3>
+                        </div>
+
+                        <img
+                            class="custom-chart-image"
+                            src="{{ MEDIA_URL }}charts/trend_projection.png"
+                            alt="Traffic trend projection"
+                        >
+                    </article>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- GEOGRAPHIC TRAFFIC VISUALIZATION -->
+        {% if data_source == 'custom' and has_geo_data %}
+
+        <section class="kaggle-charts-section" id="geographic-map">
+
+            <div class="kaggle-section-heading">
+                <h2>Geographic Traffic Visualization</h2>
+
+                <p>
+                    Explore the geographic distribution of traffic
+                    observations using the coordinates provided
+                    in your uploaded dataset.
+                </p>
+
+                <div class="traffic-map-summary">
+                    <div>
+                        <strong>{{ mapped_location_count }}</strong>
+                        <span>Mapped Locations</span>
+                    </div>
+
+                    <div>
+                        <strong>{{ mapped_observation_count }}</strong>
+                        <span>Mapped Observations</span>
+                    </div>
+
+                    <div>
+                        <strong>{{ unmapped_observation_count }}</strong>
+                        <span>Unmapped Observations</span>
+                    </div>
+                </div>
+            </div>
+
+            <article class="kaggle-chart-card">
+
+                <div class="kaggle-chart-heading">
+                    <h3>Traffic Observation Map</h3>
+
+                    <p>
+                        Each marker represents a geographically
+                        identified traffic observation.
+                    </p>
+                </div>
+
+                <div
+                    id="traffic-observation-map"
+                    role="region"
+                    aria-label="Geographic traffic observation map"
+                ></div>
+
+                <div class="traffic-map-legend">
+                    <span><i class="legend-dot low"></i> Low</span>
+                    <span><i class="legend-dot medium"></i> Medium</span>
+                    <span><i class="legend-dot high"></i> High</span>
+                    <span><i class="legend-dot severe"></i> Severe</span>
+                    <span><i class="legend-dot unknown"></i> Unknown</span>
+                </div>
+
+            </article>
+
+        </section>
+
+        {% endif %}
+
+        {% if data_source == 'custom' and has_geo_data %}
+            {{ geographic_points|json_script:"traffic-map-data" }}
+        {% endif %}
+
+        <!-- TRAFFIC INSIGHTS -->
+        <section class="kaggle-insights" id="insights">
+
+            <div class="kaggle-section-heading">
+                <h2>Traffic Insights</h2>
+
+                <p>
+                    Important findings derived from the
+                    analyzed traffic records.
+                </p>
+            </div>
+
+
+            <div class="kaggle-insight-grid">
+
+                {% if data_source == 'kaggle' %}
+
+                    <article class="kaggle-insight-card">
+                        <span>Busiest Junction</span>
+
+                        <h3>{{ kpis.busiest_junction }}</h3>
+
+                        <p>
+                            Average vehicle count:
+                            {{ kpis.busiest_junction_average }}.
+                        </p>
+                    </article>
+
+
+                    <article class="kaggle-insight-card">
+                        <span>Busiest Hour</span>
+
+                        <h3>{{ kpis.busiest_hour }}</h3>
+
+                        <p>
+                            Average vehicle count:
+                            {{ kpis.busiest_hour_average }}.
+                        </p>
+                    </article>
+
+
+                    <article class="kaggle-insight-card">
+                        <span>Busiest Weekday</span>
+
+                        <h3>{{ kpis.busiest_weekday }}</h3>
+
+                        <p>
+                            Average vehicle count:
+                            {{ kpis.busiest_weekday_average }}.
+                        </p>
+                    </article>
+
+                {% else %}
+
+                    <article class="kaggle-insight-card">
+                        <span>Peak Traffic Period</span>
+
+                        <h3>{{ kpis.peak_hours }}</h3>
+
+                        <p>
+                            Time with the highest average
+                            recorded vehicle count.
+                        </p>
+                    </article>
+
+
+                    <article class="kaggle-insight-card">
+                        <span>Highest Average Zone</span>
+
+                        <h3>{{ kpis.most_congested_zone }}</h3>
+
+                        <p>
+                            Zone with the highest average
+                            recorded vehicle count.
+                        </p>
+                    </article>
+
+
+                    <article class="kaggle-insight-card">
+                        <span>Lowest Average Zone</span>
+
+                        <h3>{{ kpis.least_congested_zone }}</h3>
+
+                        <p>
+                            Zone with the lowest average
+                            recorded vehicle count.
+                        </p>
+                    </article>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- GENERATED REPORT -->
+        <section class="kaggle-methodology" id="report">
+
+            <div class="kaggle-section-heading">
+                <h2>Traffic Analysis Report</h2>
+
+                <p>
+                    Summary and interpretation of the
+                    selected dataset.
+                </p>
+            </div>
+
+
+            {% if data_source == 'kaggle' %}
+
+                <h3>Dataset Summary</h3>
+
+                <p>
+                    The analyzed dataset contains
+                    <strong>{{ kpis.total_observations }}</strong>
+                    hourly vehicle-count observations across
+                    <strong>{{ kpis.junction_count }}</strong>
+                    monitored junctions.
+                </p>
+
+                <p>
+                    The overall average is
+                    <strong>
+                        {{ kpis.average_vehicles_per_observation }}
+                    </strong>
+                    vehicles per observation. The highest
+                    recorded hourly count is
+                    <strong>{{ kpis.highest_observed_volume }}</strong>.
+                </p>
+
+                <h3>Key Findings</h3>
+
+                <ul>
+                    <li>
+                        Busiest junction:
+                        <strong>{{ kpis.busiest_junction }}</strong>
+                    </li>
+
+                    <li>
+                        Busiest hour:
+                        <strong>{{ kpis.busiest_hour }}</strong>
+                    </li>
+
+                    <li>
+                        Busiest weekday:
+                        <strong>{{ kpis.busiest_weekday }}</strong>
+                    </li>
+                </ul>
+
+                <h3>Interpretation</h3>
+
+                <p>
+                    Vehicle count measures the number of vehicles
+                    recorded in an hourly observation. A higher
+                    count does not automatically indicate congestion
+                    because road capacity and vehicle speed are
+                    not available in this dataset.
+                </p>
+
+                <p>
+                    These findings describe historical observations.
+                    They should not be interpreted as live traffic
+                    conditions or geographically verified measurements.
+                </p>
+
+            {% else %}
+
+                <h3>Dataset Summary</h3>
+
+                <p>
+                    Total valid records analyzed:
+                    <strong>{{ kpis.total_congestion_events }}</strong>.
+                </p>
+
+                <p>
+                    Average recorded vehicle count:
+                    <strong>{{ kpis.average_value }}</strong>.
+                </p>
+
+                <p>
+                    Highest recorded vehicle count:
+                    <strong>{{ kpis.max_value }}</strong>.
+                </p>
+
+                <h3>Key Findings</h3>
+
+                <ul>
+                    <li>
+                        Peak period:
+                        <strong>{{ kpis.peak_hours }}</strong>
+                    </li>
+
+                    <li>
+                        Highest average zone:
+                        <strong>{{ kpis.most_congested_zone }}</strong>
+                    </li>
+
+                    <li>
+                        Lowest average zone:
+                        <strong>{{ kpis.least_congested_zone }}</strong>
+                    </li>
+                </ul>
+
+                <p>
+                    These findings are based on the records
+                    provided in the uploaded dataset. Their
+                    interpretation depends on the completeness,
+                    accuracy and meaning of its input fields.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- DASHBOARD ACTIONS -->
+        <section class="kaggle-actions">
+
+            <a href="{% url 'upload' %}" class="btn btn-primary">
+                Analyze Another Dataset
+            </a>
+
+            <button
+                type="button"
+                class="btn btn-accent"
+                onclick="window.print()"
+            >
+                Print / Save Report as PDF
+            </button>
+
+            <form method="POST" action="{% url 'clear_data' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-accent">
+                    Clear Analysis
+                </button>
+            </form>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+
+<footer>
+    <p>&copy; TrafficSense. All rights reserved.</p>
+</footer>
+
+{% if data_source == 'custom' and has_geo_data %}
+    <script src="{% static 'TrafficSenseApp/js/traffic-map.js' %}"></script>
+{% endif %}
+</body>
+</html>

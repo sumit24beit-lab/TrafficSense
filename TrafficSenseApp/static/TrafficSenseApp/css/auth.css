@@ -1,0 +1,153 @@
+/* =========================
+   AUTH PAGES (LOGIN / SIGNUP)
+========================= */
+
+.auth-wrap {
+  min-height: 100vh;
+  display: flex;
+  background: #f5f7fa;
+}
+
+/* Left Side (Form) */
+
+.auth-left {
+  flex: 1;
+  background: #ffffff;
+  padding: 4rem 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-left h1 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  color: #0a2540;
+}
+
+/* Inputs */
+
+.auth-left input {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  margin-bottom: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: 0.2s;
+}
+
+.auth-left input:focus {
+  border-color: #0a2540;
+  box-shadow: 0 0 0 2px rgba(10,37,64,0.1);
+}
+
+/* Terms */
+
+.tc {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+}
+
+.tc input {
+  margin-right: 5px;
+}
+
+/* Small Row */
+
+.small-row {
+  text-align: right;
+  margin-bottom: 1rem;
+}
+
+.small-row a {
+  font-size: 0.85rem;
+  color: #f97316;
+  text-decoration: none;
+}
+
+.small-row a:hover {
+  text-decoration: underline;
+}
+
+/* Buttons */
+
+.auth-btn {
+  width: 100%;
+  padding: 0.7rem;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+/* Primary Button */
+
+.auth-btn.primary {
+  background: #0a2540;
+  color: white;
+}
+
+.auth-btn.primary:hover {
+  background: #081e34;
+}
+
+/* Outline Button */
+
+.auth-btn.outline {
+  background: transparent;
+  border: 1px solid white;
+  color: white;
+}
+
+.auth-btn.outline:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Right Side (Banner) */
+
+.auth-right {
+  flex: 1;
+  background: linear-gradient(135deg, #0a2540, #143a66);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.auth-right-inner {
+  text-align: center;
+  max-width: 320px;
+}
+
+.auth-right-inner h2 {
+  font-size: 1.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.auth-right-inner p {
+  font-size: 0.9rem;
+  opacity: 0.9;
+  margin-bottom: 1.2rem;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+  .auth-wrap {
+    flex-direction: column;
+  }
+
+  .auth-right {
+    min-height: 220px;
+  }
+
+  .auth-left {
+    padding: 3rem 2rem;
+  }
+
+}

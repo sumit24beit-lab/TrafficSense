@@ -1,0 +1,457 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Active Traffic Reports | TrafficSense</title>
+
+    <!-- Main stylesheets -->
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/animations.css' %}">
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
+
+    <!-- Marker clustering CSS -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@2.0.0-beta.1/dist/MarkerCluster.Default.css"
+    >
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header>
+    <div class="navbar container">
+        <h1>TrafficSense</h1>
+
+        <nav class="nav-links">
+            <a href="{% url 'index' %}">Home</a>
+            <a href="{% url 'citizen_report' %}">Report Traffic</a>
+            <a href="{% url 'upload' %}">Traffic Analytics</a>
+        </nav>
+    </div>
+</header>
+
+
+<main class="container active-reports-page">
+
+    <!-- PAGE INTRODUCTION -->
+    <section class="active-reports-hero">
+
+        <span class="report-eyebrow">
+            <span class="report-eyebrow-dot"></span>
+            COMMUNITY TRAFFIC UPDATES
+        </span>
+
+        <h2>Active Traffic Reports</h2>
+
+        <p>
+            Explore traffic situations reported by the community
+            and understand what's happening at different locations.
+        </p>
+
+        <div class="active-report-count">
+            <strong>{{ total_active_count }}</strong>
+            <span>Currently active reports</span>
+        </div>
+
+    </section>
+
+
+    <!-- GEOGRAPHIC TRAFFIC OVERVIEW -->
+    {% if has_map_reports %}
+
+    <section class="active-reports-map-section">
+
+        <div class="active-reports-map-header">
+
+            <div>
+                <span class="report-eyebrow">
+                    GEOGRAPHIC OVERVIEW
+                </span>
+
+                <h3>Geographic Distribution of Active Reports</h3>
+
+                <p>
+                    Explore active community traffic reports
+                    at their submitted geographic locations.
+                </p>
+            </div>
+
+            <span class="map-report-count">
+                {{ map_reports|length }} Mapped Reports
+            </span>
+
+        </div>
+
+        <!-- MAP -->
+        <div
+            id="active-reports-map"
+            role="region"
+            aria-label="Map showing active citizen traffic reports"
+        ></div>
+
+        <!-- SEVERITY LEGEND -->
+        <div class="active-map-legend">
+
+            <span>
+                <i class="legend-dot low"></i>
+                Low
+            </span>
+
+            <span>
+                <i class="legend-dot medium"></i>
+                Medium
+            </span>
+
+            <span>
+                <i class="legend-dot high"></i>
+                High
+            </span>
+
+            <span>
+                <i class="legend-dot severe"></i>
+                Severe
+            </span>
+
+            <span>
+                <i class="legend-dot unknown"></i>
+                Unknown
+            </span>
+
+        </div>
+
+        <p class="active-map-disclaimer">
+            Map markers represent community-submitted observations,
+            not independently verified traffic conditions.
+        </p>
+
+    </section>
+
+    {{ map_reports|json_script:"active-traffic-map-data" }}
+
+    {% endif %}
+
+
+    <!-- LATEST TRAFFIC REPORTS -->
+    <section class="active-reports-content">
+
+        <div class="active-reports-heading">
+
+            <div>
+                <h3>Latest Reports</h3>
+                <p>Recently submitted community observations.</p>
+            </div>
+
+            <a href="{% url 'citizen_report' %}" class="btn btn-primary">
+                + Report Traffic
+            </a>
+
+        </div>
+
+
+        <!-- REPORT FILTERS -->
+        <form method="GET" class="active-report-filters">
+
+            <div class="filter-field">
+                <label for="location-search">Search Location</label>
+                <input
+                    type="search"
+                    id="location-search"
+                    name="location"
+                    value="{{ search_query }}"
+                    placeholder="Enter a location..."
+                    maxlength="200"
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="filter-field">
+
+                <label for="report-type-filter">
+                    Traffic Situation
+                </label>
+
+                <select id="report-type-filter" name="type">
+
+                    <option value="">All Situations</option>
+
+                    {% for value, label in report_type_choices %}
+                        <option
+                            value="{{ value }}"
+                            {% if selected_report_type == value %}selected{% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="filter-field">
+
+                <label for="severity-filter">
+                    Severity
+                </label>
+
+                <select id="severity-filter" name="severity">
+
+                    <option value="">All Severities</option>
+
+                    {% for value, label in severity_choices %}
+                        <option
+                            value="{{ value }}"
+                            {% if selected_severity == value %}selected{% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <button type="submit" class="filter-apply-btn">
+                Apply Filters
+            </button>
+
+
+            {% if has_filters %}
+
+                <a
+                    href="{% url 'active_reports' %}"
+                    class="filter-clear-btn"
+                >
+                    Clear Filters
+                </a>
+
+            {% endif %}
+
+        </form>
+
+
+        <!-- FILTER RESULT COUNT -->
+        {% if has_filters %}
+
+            <p class="filter-result-count">
+                Showing {{ report_count }} of
+                {{ total_active_count }} active reports.
+            </p>
+
+        {% endif %}
+
+
+        <!-- REPORT CARDS -->
+        {% if reports %}
+
+            <div class="active-report-grid">
+
+                {% for report in reports %}
+
+                    <article class="active-report-card">
+
+                        <div class="active-report-card-top">
+
+                            <span class="report-type-label">
+                                {{ report.get_report_type_display }}
+                            </span>
+
+                            <span class="severity-badge severity-{{ report.severity }}">
+                                {{ report.get_severity_display }}
+                            </span>
+
+                        </div>
+
+
+                        <h3>{{ report.location_name }}</h3>
+
+
+                        {% if report.description %}
+
+                            <p class="active-report-description">
+                                {{ report.description }}
+                            </p>
+
+                        {% else %}
+
+                            <p class="active-report-description muted">
+                                No additional description provided.
+                            </p>
+
+                        {% endif %}
+
+
+                        <!-- COORDINATES -->
+                        {% if report.latitude != None and report.longitude != None %}
+
+                            <div class="report-coordinates">
+                                Coordinates:
+                                {{ report.latitude }},
+                                {{ report.longitude }}
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- REPORT TIMESTAMPS -->
+                        <div class="active-report-metadata">
+
+                            <div>
+                                <span>Reported</span>
+                                <strong>
+                                    {{ report.reported_at|date:"d M Y, g:i A" }}
+                                </strong>
+                                <small>
+                                    {{ report.reported_at|timesince }} ago
+                                </small>
+                            </div>
+
+                            <div>
+                                <span>Validity Remaining</span>
+                                <strong>
+                                    {{ report.expires_at|timeuntil }}
+                                </strong>
+                                <small>
+                                    Expires {{ report.expires_at|date:"g:i A" }}
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="report-pagination"aria-label="Traffic reports pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?location={{ search_query|urlencode }}&type={{
+                            selected_report_type|urlencode }}&severity={{ selected_severity|urlencode
+                            }}&page={{ page_obj.previous_page_number }}"
+                            class="pagination-btn">
+                            &larr; Previous
+                        </a>
+                    {% else %}
+                        <span class="pagination-btn disabled">
+                            &larr; Previous
+                        </span>
+                    {% endif %}
+                    <span class="pagination-info">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                    {% if page_obj.has_next %}
+                        <a href="?location={{ search_query|urlencode }}&type={{ selected_report_type|urlencode }}&severity={{ selected_severity|urlencode }}&page={{ page_obj.next_page_number }}"
+                            class="pagination-btn">
+                            Next &rarr;
+                        </a>
+                    {% else %}
+                        <span class="pagination-btn disabled">
+                            Next &rarr;
+                        </span>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        <!-- EMPTY STATES -->
+        {% else %}
+
+            {% if has_filters %}
+
+                <div class="active-reports-empty">
+
+                    <h3>No Matching Traffic Reports</h3>
+
+                    <p>
+                        No active reports match your selected filters.
+                        Try changing your filters or clearing them.
+                    </p>
+
+                    <a
+                        href="{% url 'active_reports' %}"
+                        class="btn btn-primary"
+                    >
+                        Clear Filters
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <div class="active-reports-empty">
+
+                    <h3>No Active Traffic Reports</h3>
+
+                    <p>
+                        There are currently no active community
+                        traffic observations. You can help by
+                        submitting the first report.
+                    </p>
+
+                    <a
+                        href="{% url 'citizen_report' %}"
+                        class="btn btn-primary"
+                    >
+                        Submit a Traffic Report
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- DISCLAIMER -->
+    <p class="active-reports-disclaimer">
+        Community-submitted observations are not independently
+        verified live traffic information.
+    </p>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer>
+    <p>&copy; TrafficSense. All rights reserved.</p>
+</footer>
+
+
+<!-- LEAFLET JAVASCRIPT -->
+<script
+    src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
+
+
+<!-- MARKER CLUSTER JAVASCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@2.0.0-beta.1/dist/leaflet.markercluster-global.js"></script>
+
+
+<!-- ACTIVE REPORTS MAP -->
+{% if has_map_reports %}
+
+    <script src="{% static 'TrafficSenseApp/js/active-reports-map.js' %}"></script>
+
+{% endif %}
+
+</body>
+</html>

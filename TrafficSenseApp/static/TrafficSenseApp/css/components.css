@@ -1,0 +1,1338 @@
+/* =========================
+   NAVBAR
+========================= */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-links a {
+  color: var(--white);
+  margin-left: 1rem;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.nav-links a:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
+  padding: 0.75rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius);
+
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+
+  text-decoration: none;
+  text-align: center;
+
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--dark-blue);
+  color: var(--white);
+}
+
+.btn-accent {
+  background: var(--orange);
+  color: var(--white);
+}
+
+.btn-primary:hover,
+.btn-accent:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+/* =========================
+   CARDS (KPI)
+========================= */
+.card {
+  background: var(--card-bg);
+  padding: 1.2rem;
+  border-radius: var(--border-radius);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.card h3 {
+  font-size: 0.9rem;
+  color: var(--gray);
+}
+
+.card p {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: var(--dark-blue);
+}
+
+/* =========================
+   DASHBOARD GRID
+========================= */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.2rem;
+  margin-top: 1.5rem;
+}
+
+/* =========================
+   DATA SECTIONS
+========================= */
+.section {
+  margin-top: 2.5rem;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: var(--dark-blue);
+}
+
+/* =========================
+   TABLES
+========================= */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+}
+
+th, td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--light-gray);
+  text-align: left;
+}
+
+th {
+  background: #f1f5f9;
+  font-size: 0.85rem;
+  color: var(--gray);
+}
+
+/* =========================
+   EMPTY STATE
+========================= */
+.empty-state {
+  background: var(--white);
+  border: 1px dashed var(--light-gray);
+  padding: 3rem;
+  text-align: center;
+  border-radius: var(--border-radius);
+  color: var(--gray);
+}
+
+.empty-state h3 {
+  color: var(--dark-blue);
+  margin-bottom: 0.5rem;
+}
+
+/* =========================
+   STATUS BADGES
+========================= */
+.badge {
+  padding: 0.3rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
+
+.badge-high {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-low {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* =========================
+   INDIA STATE EXPLORER
+========================= */
+
+/* Reset generic card paragraph styling */
+.state-explorer p {
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--gray);
+}
+
+/* Explorer heading */
+.state-explorer .state-explorer-heading h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--dark-blue);
+  margin: 0.35rem 0 0.5rem;
+  line-height: 1.4;
+}
+
+/* Information panel heading */
+.state-explorer .state-explorer-info h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--dark-blue);
+  margin-bottom: 0.75rem;
+}
+
+/* Dataset availability result */
+.state-explorer .state-selection-result {
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--dark-blue);
+}
+
+/* Boundary source attribution */
+.state-explorer .map-source-note {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin-top: 0.7rem;
+}
+
+/* Supporting information */
+.state-explorer .dataset-hint {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* =========================
+   STATE EXPLORER ACTIONS
+========================= */
+
+.state-result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.9rem;
+}
+
+.state-result-actions .btn {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+/* =========================
+   INDIA MAP LEGEND
+========================= */
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  margin-top: 0.85rem;
+}
+
+.map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--gray);
+}
+
+.map-legend-color {
+  width: 13px;
+  height: 13px;
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.map-legend-color.no-data {
+  background: #cbdbea;
+}
+
+.map-legend-color.available {
+  background: #2878b9;
+}
+
+.map-legend-color.selected {
+  background: #e97832;
+}
+
+/* =========================
+   DATASET COVERAGE SUMMARY
+========================= */
+
+.dataset-coverage-summary {
+    margin: 1rem 0;
+    padding: 0.85rem 1rem;
+
+    background: #f8fafc;
+    border: 1px solid var(--light-gray);
+    border-left: 3px solid #2878b9;
+    border-radius: var(--border-radius);
+
+    color: var(--dark-blue);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* =========================
+   TRAFFIC OBSERVATION MAP
+========================= */
+
+#traffic-observation-map {
+    width: 100%;
+    height: 450px;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    z-index: 1;
+}
+
+@media (max-width: 768px) {
+    #traffic-observation-map {
+        height: 350px;
+    }
+}
+
+.traffic-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 14px 0 4px;
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.traffic-map-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.legend-dot.low {
+    background: #16a34a;
+}
+
+.legend-dot.medium {
+    background: #eab308;
+}
+
+.legend-dot.high {
+    background: #f97316;
+}
+
+.legend-dot.severe {
+    background: #dc2626;
+}
+
+.legend-dot.unknown {
+    background: #64748b;
+}
+
+.traffic-map-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.traffic-map-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.traffic-map-summary strong {
+    font-size: 1.5rem;
+    color: #1d4ed8;
+}
+
+.traffic-map-summary span {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .traffic-map-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================================
+   CITIZEN TRAFFIC REPORTING
+========================================= */
+
+.traffic-report-page {
+    max-width: 1120px;
+    padding-top: 48px;
+    padding-bottom: 60px;
+}
+
+.report-hero {
+    margin-bottom: 30px;
+}
+
+.report-eyebrow,
+.report-card-eyebrow,
+.guidance-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #2563eb;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+}
+
+.report-eyebrow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2563eb;
+}
+
+.report-hero h2 {
+    margin: 13px 0 10px;
+    color: #102a43;
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    letter-spacing: -1.3px;
+    line-height: 1.15;
+}
+
+.report-hero > p {
+    max-width: 660px;
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.report-hero-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 17px;
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
+.meta-divider {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+
+/* MAIN LAYOUT */
+
+.report-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.traffic-report-card,
+.guidance-card,
+.guidance-notice,
+.guidance-safety {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.045);
+}
+
+.traffic-report-card {
+    padding: 30px;
+}
+
+.report-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 25px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.report-card-heading h3 {
+    margin: 7px 0;
+    color: #102a43;
+    font-size: 1.3rem;
+}
+
+.report-card-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.report-card-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.report-card-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+
+/* FORM FIELDS */
+
+.traffic-report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+}
+
+.report-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.report-field label,
+.field-label-row label {
+    color: #334155;
+    font-size: 0.88rem;
+    font-weight: 650;
+}
+
+.required-mark {
+    color: #dc2626;
+}
+
+.optional-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.field-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.report-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.report-choice-grid {
+    align-items: start;
+}
+
+.traffic-report-form input:not([type="checkbox"]),
+.traffic-report-form select,
+.traffic-report-form textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid #dbe3ed;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.traffic-report-form input::placeholder,
+.traffic-report-form textarea::placeholder {
+    color: #94a3b8;
+}
+
+.traffic-report-form textarea {
+    min-height: 120px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.traffic-report-form input:focus,
+.traffic-report-form select:focus,
+.traffic-report-form textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.report-field > small {
+    color: #94a3b8;
+    font-size: 0.77rem;
+    line-height: 1.5;
+}
+
+.field-error {
+    color: #dc2626;
+    font-size: 0.8rem;
+}
+
+.report-error-box {
+    padding: 12px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.86rem;
+}
+
+.report-error-box ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+
+/* SUBMISSION */
+
+.report-submit-section {
+    padding-top: 19px;
+    border-top: 1px solid #edf1f5;
+}
+
+.report-submit-section > p {
+    margin-bottom: 14px;
+    color: #64748b;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.report-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 48px;
+    padding: 0 21px;
+    border: 0;
+    border-radius: 9px;
+    background: #123253;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.report-submit-btn:hover {
+    background: #1d4e78;
+    transform: translateY(-1px);
+}
+
+.report-message {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border: 1px solid #bbf7d0;
+    border-radius: 9px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 0.85rem;
+}
+
+
+/* RIGHT SIDE GUIDANCE */
+
+.report-guidance {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.guidance-card {
+    padding: 24px 21px;
+}
+
+.guidance-card h3 {
+    margin: 9px 0;
+    color: #102a43;
+    font-size: 1.25rem;
+}
+
+.guidance-card > p {
+    margin-bottom: 24px;
+    color: #64748b;
+    font-size: 0.85rem;
+    line-height: 1.65;
+}
+
+.guidance-item {
+    display: flex;
+    gap: 13px;
+    padding: 17px 0;
+    border-top: 1px solid #edf1f5;
+}
+
+.guidance-number {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 0.73rem;
+    font-weight: 700;
+}
+
+.guidance-item strong {
+    color: #334155;
+    font-size: 0.87rem;
+}
+
+.guidance-item p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 0.79rem;
+    line-height: 1.55;
+}
+
+.guidance-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 19px;
+    background: #eff6ff;
+    border-color: #dbeafe;
+    box-shadow: none;
+}
+
+.notice-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.guidance-notice strong,
+.guidance-safety strong {
+    color: #1e3a5f;
+    font-size: 0.85rem;
+}
+
+.guidance-notice p,
+.guidance-safety p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 0.79rem;
+    line-height: 1.6;
+}
+
+.guidance-safety {
+    padding: 19px;
+    background: #f8fafc;
+    box-shadow: none;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+    .report-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .report-guidance {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guidance-card {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .traffic-report-page {
+        padding-top: 30px;
+    }
+
+    .traffic-report-card {
+        padding: 21px 17px;
+    }
+
+    .report-field-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-guidance {
+        grid-template-columns: 1fr;
+    }
+
+    .guidance-card {
+        grid-column: auto;
+    }
+
+    .report-submit-btn {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   ACTIVE TRAFFIC REPORTS
+========================================= */
+
+.active-reports-page {
+    max-width: 1120px;
+    padding-top: 48px;
+    padding-bottom: 60px;
+}
+
+.active-reports-hero {
+    margin-bottom: 38px;
+}
+
+.active-reports-hero h2 {
+    margin: 13px 0 10px;
+    color: #102a43;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    letter-spacing: -1px;
+}
+
+.active-reports-hero > p {
+    max-width: 650px;
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.active-report-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 10px 15px;
+    border: 1px solid #dbeafe;
+    border-radius: 9px;
+    background: #eff6ff;
+}
+
+.active-report-count strong {
+    color: #1d4ed8;
+    font-size: 1.2rem;
+}
+
+.active-report-count span {
+    color: #475569;
+    font-size: 0.82rem;
+}
+
+.active-reports-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.active-reports-heading h3 {
+    margin-bottom: 5px;
+    color: #102a43;
+    font-size: 1.25rem;
+}
+
+.active-reports-heading p {
+    color: #64748b;
+    font-size: 0.86rem;
+}
+
+.active-report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.active-report-card {
+    padding: 23px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+}
+
+.active-report-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.report-type-label {
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.severity-badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.severity-low {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.severity-medium {
+    background: #fef9c3;
+    color: #854d0e;
+}
+
+.severity-high {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.severity-severe {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.active-report-card h3 {
+    margin-bottom: 9px;
+    color: #102a43;
+    font-size: 1.1rem;
+}
+
+.active-report-description {
+    min-height: 42px;
+    margin-bottom: 17px;
+    color: #64748b;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.active-report-description.muted {
+    color: #94a3b8;
+}
+
+.report-coordinates {
+    padding: 10px 0;
+    border-top: 1px solid #edf1f5;
+    color: #64748b;
+    font-size: 0.77rem;
+    overflow-wrap: anywhere;
+}
+
+.active-report-metadata {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 16px;
+    margin-top: 10px;
+    border-top: 1px solid #edf1f5;
+}
+
+.active-report-metadata div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.active-report-metadata span {
+    color: #94a3b8;
+    font-size: 0.73rem;
+}
+
+.active-report-metadata strong {
+    color: #334155;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.no-active-reports {
+    padding: 55px 20px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    background: #ffffff;
+    text-align: center;
+}
+
+.no-reports-icon {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    margin: 0 auto 17px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.no-active-reports h3 {
+    margin-bottom: 9px;
+    color: #102a43;
+}
+
+.no-active-reports p {
+    max-width: 460px;
+    margin: 0 auto 20px;
+    color: #64748b;
+    font-size: 0.87rem;
+    line-height: 1.7;
+}
+
+.active-reports-disclaimer {
+    margin-top: 25px;
+    color: #94a3b8;
+    font-size: 0.77rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+    .active-report-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .active-report-metadata {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .active-reports-heading {
+        align-items: stretch;
+    }
+
+    .active-reports-heading .btn {
+        text-align: center;
+    }
+
+    .active-report-card {
+        padding: 18px;
+    }
+}
+/* =========================================
+   ACTIVE REPORTS GEOGRAPHIC MAP
+========================================= */
+
+.active-reports-map-section {
+    padding: 25px;
+    margin-bottom: 38px;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+}
+
+.active-reports-map-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.active-reports-map-heading h3 {
+    margin: 8px 0;
+    color: #102a43;
+    font-size: 1.25rem;
+}
+
+.active-reports-map-heading p {
+    color: #64748b;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.map-report-count {
+    padding: 8px 12px;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+#active-reports-map {
+    width: 100%;
+    height: 430px;
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.active-map-disclaimer {
+    margin-top: 13px;
+    color: #94a3b8;
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .active-reports-map-section {
+        padding: 17px;
+    }
+
+    #active-reports-map {
+        height: 340px;
+    }
+}
+/* Active report map severity legend */
+
+.active-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 17px;
+}
+
+.active-map-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #475569;
+    font-size: 0.82rem;
+}
+
+.active-map-legend .legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* =========================================
+   ACTIVE REPORT FILTERS
+========================================= */
+
+.active-report-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 15px;
+    padding: 19px;
+    margin-bottom: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    min-width: 180px;
+}
+
+.filter-field label {
+    color: #475569;
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
+.filter-field select,
+.filter-field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #dbe3ed;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+
+.filter-field select:focus,
+.filter-field input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.filter-apply-btn {
+    min-height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background: #123253;
+    color: #ffffff;
+    font-family: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.filter-apply-btn:hover {
+    background: #1d4e78;
+}
+
+.filter-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 12px;
+    color: #64748b;
+    font-size: 0.84rem;
+    text-decoration: none;
+}
+
+.filter-clear-btn:hover {
+    color: #1d4ed8;
+}
+
+.filter-result-count {
+    margin: 0 0 18px;
+    color: #64748b;
+    font-size: 0.8rem;
+}
+.filter-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid #dbe3ed;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.filter-clear-btn:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.active-report-metadata small {
+    color: #2563eb;
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+
+/* =========================================
+   ACTIVE REPORTS PAGINATION
+========================================= */
+
+.report-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+    padding: 20px 0;
+}
+
+.pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #dbe3ed;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.pagination-btn:hover:not(.disabled) {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.pagination-btn.disabled {
+    background: #f8fafc;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.pagination-info {
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+@media (max-width: 480px) {
+    .report-pagination {
+        gap: 10px;
+    }
+
+    .pagination-btn {
+        padding: 0 11px;
+    }
+
+    .pagination-info {
+        font-size: 0.78rem;
+    }
+}

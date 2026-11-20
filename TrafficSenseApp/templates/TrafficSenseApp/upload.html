@@ -1,0 +1,196 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}TrafficSense - Upload Dataset{% endblock %}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/base.css' %}"/>
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'TrafficSenseApp/css/animations.css' %}">
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+</head>
+<body>
+
+<header>
+  <div class="navbar container">
+    <h1>TrafficSense</h1>
+    <nav class="nav-links">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'upload' %}">Upload</a>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="upload-heading">
+    <h2>Choose Your Traffic Dataset</h2>
+    <p>
+      Upload your own traffic data or explore the available
+      TrafficSense sample dataset.
+    </p>
+  </section>
+
+  <section class="dataset-options">
+    <!-- OPTION 1: CUSTOM CSV UPLOAD -->
+    <div class="card dataset-card upload-card">
+      <div class="dataset-card-heading">
+        <span class="dataset-number">01</span>
+        <div>
+            <h3>Upload Your Dataset</h3>
+            <p>Analyze your own traffic records.</p>
+        </div>
+      </div>
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="dataset" id="datasetFile" accept=".csv">
+        <p id="fileName">No file selected</p>
+        <button type="submit" id="analyzeBtn" class="btn btn-primary" disabled>Analyze Traffic</button>
+        <p class="dataset-hint">Supported format: CSV</p>
+      </form>
+    </div>
+    <!-- OPTION 2: SAMPLE DATASET -->
+    <div class="card dataset-card">
+      <div class="dataset-card-heading">
+        <span class="dataset-number">02</span>
+        <div>
+          <h3>TrafficSense Historical Demo</h3>
+          <p>Explore historical traffic patterns without uploading a file.</p>
+        </div>
+      </div>
+      <div class="dataset-description">
+        <p>
+          Explore vehicle-count patterns using a historical
+          traffic dataset containing observations from four
+          monitored junctions.
+        </p>
+        <ul>
+          <li>48,120 hourly traffic observations</li>
+          <li>4 numbered junctions</li>
+          <li>November 2015 - June 2017</li>
+          <li>Interactive traffic visualizations</li>
+        </ul>
+      </div>
+      <a href="{% url 'demo' %}" class="btn btn-accent">
+        Explore Demo
+      </a>
+      <p class="dataset-hint">
+        Historical vehicle-count data, not live traffic information.
+        The junctions are not geographically mapped to Indian locations.
+      </p>
+    </div>
+  </section>
+  <!-- OPTION 3: STATE-WISE DATASETS -->
+  <section class="card state-explorer">
+    <div class="state-explorer-heading">
+      <div>
+        <span class="dataset-number">03</span>
+        <h3>Explore India by State</h3>
+        <p>
+          Explore Indian states and union territories
+          using the interactive geographic map.
+        </p>
+      </div>
+      <span class="coming-soon">State-wise Lookup Active</span>
+    </div>
+    <div class="state-explorer-content">
+      <div class="state-map-column">
+        <div
+          id="india-state-map"
+          data-geojson-url="{% static 'TrafficSenseApp/data/india-states-lgd-2024-simplified.geojson' %}"
+          data-datasets-url="{% url 'state_datasets' %}"
+          data-availability-url="{% url 'state_availability' %}"
+          data-demo-url="{% url 'demo' %}"
+          data-upload-url="{% url 'upload' %}"
+          role="region"
+          aria-label="Interactive map of Indian states and union territories"
+        ></div>
+                <!-- MAP LEGEND -->
+        <div class="map-legend" aria-label="Map colour legend">
+
+          <div class="map-legend-item">
+            <span class="map-legend-color no-data"></span>
+            <span>No mapped dataset</span>
+          </div>
+
+          <div class="map-legend-item">
+            <span class="map-legend-color available"></span>
+            <span>Dataset available</span>
+          </div>
+
+          <div class="map-legend-item">
+            <span class="map-legend-color selected"></span>
+            <span>Selected state</span>
+          </div>
+
+        </div>
+        <p class="map-source-note">
+          Boundary data: Local Government Directory (LGD),
+          2024 snapshot. Distributed through
+          <a
+            href="https://bharatlas.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            BharatAtlas
+          </a>.
+          Licence: CC0-1.0 / CC-BY-4.0.
+        </p>
+      </div>
+      <div class="state-explorer-info">
+        <h4>Geographic Explorer</h4>
+        <p>
+          Select any state on the map to highlight and
+          explore its geographic boundaries.
+        </p>
+        <div
+          id="dataset-coverage-summary"
+          class="dataset-coverage-summary"
+          aria-live="polite"
+        >
+          Checking dataset coverage...
+        </div>
+        <div
+          id="state-selection-result"
+          class="state-selection-result"
+          role="status"
+          aria-live="polite"
+        >
+          Select a state on the map to explore its geography
+          and check dataset availability.
+        </div>
+        <p class="dataset-hint">
+          TrafficSense does not currently have traffic datasets
+          geographically mapped to individual Indian states.
+          The historical Kaggle demonstration is available
+          separately and is not associated with these locations.
+        </p>
+      </div>
+    </div>
+  </section>
+  <div id="loading" class="empty-state hidden">
+    <h3>Analyzing Dataset...</h3>
+    <p>Please wait</p>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; TrafficSense. All rights reserved.</p>
+</footer>
+
+<script src="{% static 'TrafficSenseApp/js/upload.js' %}"></script>
+<script
+  src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  crossorigin=""
+></script>
+<script src="{% static 'TrafficSenseApp/js/state-map.js' %}"></script>
+</body>
+</html>

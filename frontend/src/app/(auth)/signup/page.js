@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import TrafficLogo from "@/components/auth/TrafficLogo";
-import RoadNetwork from "@/components/auth/RoadNetwork";
+import AuthBrandPanel from "@/components/auth/AuthBrandPanel";
 import { signupUser } from "@/lib/auth";
 
 export default function SignupPage() {
@@ -91,7 +91,7 @@ async function handleSubmit(event) {
 }
 
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-2">
+    <>
 
       {/* LEFT PANEL: SIGNUP FORM */}
       <section className="flex min-h-screen flex-col px-6 py-8 sm:px-12 lg:px-14 xl:px-20">
@@ -276,107 +276,7 @@ async function handleSubmit(event) {
         </footer>
       </section>
       {/* RIGHT PANEL: BRAND EXPERIENCE */}
-      <section className="relative hidden min-h-screen overflow-hidden bg-[#142438] p-10 text-white lg:flex lg:flex-col xl:p-14">
-        <RoadNetwork />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#142438]/90 via-transparent to-[#0b1726]/90" />
-        <div className="relative z-10 flex items-center justify-between">
-          <p className="text-xs font-semibold tracking-[0.24em] text-slate-300">
-            TRAFFICSENSE / COMMUNITY
-          </p>
-
-          <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[10px] tracking-wider text-slate-300">
-            MOBILITY INTELLIGENCE
-          </span>
-        </div>
-        <div className="relative z-10 my-auto max-w-xl py-16">
-          <div className="mb-8 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#ff986f]">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-6 w-6"
-              aria-hidden="true"
-            >
-              <path
-                d="M16 21V19C16 16.8 14.2 15 12 15H7C4.8 15 3 16.8 3 19V21"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-              <circle
-                cx="9.5"
-                cy="7"
-                r="4"
-                stroke="currentColor"
-                strokeWidth="1.7"
-              />
-              <path
-                d="M18 8V14M21 11H15"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-          <p className="mb-5 text-xs font-semibold tracking-[0.25em] text-[#ff986f]">
-            BE PART OF THE CHANGE
-          </p>
-          <h2 className="max-w-lg text-4xl font-bold leading-[1.2] tracking-tight xl:text-5xl">
-            Better journeys begin with
-            <span className="text-[#ff986f]"> better awareness.</span>
-          </h2>
-          <p className="mt-6 max-w-md text-sm leading-8 text-slate-300">
-            Every traffic update matters. Join a growing community
-            that makes local road conditions easier to understand
-            and everyday journeys more informed.
-          </p>
-          <div className="mt-12 space-y-5">
-            <div className="flex items-start gap-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-400/15 text-[#ff986f]">
-                01
-              </span>
-              <div>
-                <h3 className="text-sm font-bold">Stay informed</h3>
-                <p className="mt-1 text-xs leading-6 text-slate-400">
-                  Explore local traffic reports and road conditions.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-400/15 text-[#ff986f]">
-                02
-              </span>
-              <div>
-                <h3 className="text-sm font-bold">Share what you see</h3>
-                <p className="mt-1 text-xs leading-6 text-slate-400">
-                  Help others by contributing useful road updates.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-400/15 text-[#ff986f]">
-                03
-              </span>
-              <div>
-                <h3 className="text-sm font-bold">Make informed decisions</h3>
-                <p className="mt-1 text-xs leading-6 text-slate-400">
-                  Turn traffic information into meaningful insights.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-6">
-          <p className="text-xs text-slate-400">
-            Built around people, places and everyday journeys.
-          </p>
-          <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#f26b38]" />
-            <span className="text-[10px] font-medium tracking-wider text-slate-400">
-              TRAFFIC INTELLIGENCE
-            </span>
-          </div>
-        </div>
-      </section>
-    </main>
+      <AuthBrandPanel variant="signup" />
+    </>
   );
 }

@@ -1,0 +1,112 @@
+from django.urls import path
+from TrafficSenseApp.api.views.traffic_reports import (
+    TrafficReportListView,
+    TrafficReportMapView,
+    TrafficReportCreateView,
+    MyTrafficReportListView,
+)
+from TrafficSenseApp.api.views.saved_places import (
+    SavedPlaceListCreateView,
+    SavedPlaceDetailView,
+)
+from TrafficSenseApp.api.views.nearby_reports import (
+    SavedPlaceNearbyReportsView,
+)
+from TrafficSenseApp.api.views.business import (
+    BusinessListCreateView,
+    BusinessMembershipListCreateView,
+    BusinessMembershipDetailView,
+    OperationalAreaListCreateView,
+    OperationalAreaDetailView,
+)
+from TrafficSenseApp.api.views.delivery_trips import (
+    DeliveryTripListCreateView,
+    DeliveryTripDetailView,
+    DeliveryTripAnalyticsView,
+    DeliveryTripCompleteView,
+)
+
+urlpatterns = [
+    # Community traffic reports
+    path(
+        "reports/",
+        TrafficReportListView.as_view(),
+        name="traffic-report-list",
+    ),
+    path(
+        "reports/map/",
+        TrafficReportMapView.as_view(),
+        name="traffic-report-map",
+    ),
+    path(
+        "reports/create/",
+        TrafficReportCreateView.as_view(),
+        name="traffic-report-create",
+    ),
+    # Citizen saved places
+    path(
+        "saved-places/",
+        SavedPlaceListCreateView.as_view(),
+        name="saved-place-list-create",
+    ),
+    path(
+        "saved-places/<int:pk>/",
+        SavedPlaceDetailView.as_view(),
+        name="saved-place-detail",
+    ),
+    path(
+        "saved-places/<int:pk>/nearby-reports/",
+        SavedPlaceNearbyReportsView.as_view(),
+        name="saved-place-nearby-reports",
+    ),
+    path(
+        "reports/mine/",
+        MyTrafficReportListView.as_view(),
+        name="my-traffic-report-list",
+    ),
+    path(
+        "businesses/",
+        BusinessListCreateView.as_view(),
+        name="business-list-create",
+    ),
+    path(
+        "businesses/<int:business_id>/members/",
+        BusinessMembershipListCreateView.as_view(),
+        name="business-membership-list-create",
+    ),
+    path(
+        "businesses/<int:business_id>/members/<int:membership_id>/",
+        BusinessMembershipDetailView.as_view(),
+        name="business-membership-detail",
+    ),
+    path(
+        "businesses/<int:business_id>/areas/",
+        OperationalAreaListCreateView.as_view(),
+        name="operational-area-list-create",
+    ),
+    path(
+        "businesses/<int:business_id>/areas/<int:area_id>/",
+        OperationalAreaDetailView.as_view(),
+        name="operational-area-detail",
+    ),
+    path(
+        "businesses/<int:business_id>/delivery-trips/",
+        DeliveryTripListCreateView.as_view(),
+        name="delivery-trip-list-create",
+    ),
+    path(
+        "businesses/<int:business_id>/delivery-trips/<int:trip_id>/",
+        DeliveryTripDetailView.as_view(),
+        name="delivery-trip-detail",
+    ),
+    path(
+        "businesses/<int:business_id>/delivery-trips/analytics/",
+        DeliveryTripAnalyticsView.as_view(),
+        name="delivery-trip-analytics",
+    ),
+    path(
+        "businesses/<int:business_id>/delivery-trips/<int:trip_id>/complete/",
+        DeliveryTripCompleteView.as_view(),
+        name="delivery-trip-complete",
+    ),
+]

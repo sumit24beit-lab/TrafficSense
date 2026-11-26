@@ -1,6 +1,6 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_DJANGO_API_BASE_URL;
 
-function getApiBaseUrl() {
+export function getApiBaseUrl() {
   if (!API_BASE_URL) {
     throw new Error("Django API URL is not configured.");
   }
@@ -19,7 +19,7 @@ async function readJsonResponse(response) {
 }
 
 // Obtain a fresh CSRF token from Django.
-async function getCsrfToken() {
+export async function getCsrfToken() {
   const response = await fetch(
     `${getApiBaseUrl()}/api/auth/csrf/`,
     {
@@ -155,3 +155,40 @@ export async function getCurrentUser() {
 // X-CSRFToken	Sends the token in the expected HTTP header.
 // JSON.stringify()	Converts JavaScript data into JSON for Django.
 // error.status	Preserves the HTTP error status for frontend handling.
+// @require_POST Only allows POST requests
+// @csrf_protect Protects against cross-site request forgery
+// @never_cache Prevents caching the logout response
+
+
+export async function logoutUser() {
+  const csrfToken = await getCsrfToken();
+  const response = await fetch(
+    `${getApiBaseUrl()}/api/auth/logout/`,
+    {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store",
+      headers: {
+        "X-CSRFToken": csrfToken,
+      },
+    }
+  );
+  const data = await readJsonResponse(response);
+  if (!response.ok) {
+    const error = new Error(
+      data?.message || "Unable to log out."
+    );
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+
+// When the citizen clicks Logout:
+// 1. getCsrfToken() obtains a fresh CSRF token.
+// 2. fetch() sends a POST request to Django.
+// 3. credentials: "include" sends the current session cookie.
+// 4. X-CSRFToken allows Django to validate the request.
+// 5. Django's auth_logout() terminates the session.
+// 6. The frontend receives the success response.

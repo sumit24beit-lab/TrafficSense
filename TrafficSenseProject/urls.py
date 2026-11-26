@@ -29,6 +29,10 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/auth/", include("TrafficSenseApp.auth_urls")),
     path('index/', include('TrafficSenseApp.urls')),
+    path(
+        "api/traffic/",
+        include("TrafficSenseApp.api.api_urls"),
+    ),
 ]
 
 if settings.DEBUG:

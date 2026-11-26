@@ -14,6 +14,8 @@ export default function SignupPage() {
     message: "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
+  const [accountPurpose, setAccountPurpose] = useState("citizen");
+  const [postSignupPath, setPostSignupPath] = useState("");
 
 async function handleSubmit(event) {
   event.preventDefault();
@@ -55,6 +57,13 @@ async function handleSubmit(event) {
       confirmPassword,
     });
 
+    // Determine the user's preferred starting destination.
+    // This preference is handled by the frontend, not stored as a permanent Django account role.
+    const destination =
+      accountPurpose === "business"
+      ? "/business"
+      : "/citizen/dashboard";
+    setPostSignupPath(destination);
     // Display Django's actual success response.
     setNotice({
       type: "success",
@@ -114,6 +123,65 @@ async function handleSubmit(event) {
             </p>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
+            <fieldset className="mb-6">
+              <legend className="mb-3 text-sm font-semibold text-slate-700">
+                How do you plan to use TrafficSense?
+              </legend>
+              <div className="grid grid-cols-2 gap-3">
+                {/* CITIZEN OPTION */}
+                <label
+                  className={`cursor-pointer rounded-xl border p-4 transition ${
+                    accountPurpose === "citizen"
+                      ? "border-[#f26b38] bg-orange-50 ring-2 ring-orange-100"
+                      : "border-slate-200 bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="accountPurpose"
+                    value="citizen"
+                    checked={accountPurpose === "citizen"}
+                    onChange={() => setAccountPurpose("citizen")}
+                    className="sr-only"
+                  />
+                  <div className="text-2xl">👤</div>
+                  <p className="mt-3 text-sm font-bold text-[#17283d]">
+                    Citizen
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    Explore traffic reports and share road updates.
+                  </p>
+                </label>
+                {/* BUSINESS OPTION */}
+                <label
+                  className={`cursor-pointer rounded-xl border p-4 transition ${
+                    accountPurpose === "business"
+                      ? "border-teal-600 bg-teal-50 ring-2 ring-teal-100"
+                      : "border-slate-200 bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="accountPurpose"
+                    value="business"
+                    checked={accountPurpose === "business"}
+                    onChange={() => setAccountPurpose("business")}
+                    className="sr-only"
+                  />
+                  <div className="text-2xl">🏢</div>
+                  <p className="mt-3 text-sm font-bold text-[#17283d]">
+                    Business
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    Manage teams, operations and deliveries.
+                  </p>
+                </label>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-slate-400">
+                This selection determines your starting destination.
+                You can access both portals using the same account.
+              </p>
+            </fieldset>
             <div>
               <label
                 htmlFor="username"
@@ -264,7 +332,13 @@ async function handleSubmit(event) {
             <div className="h-px flex-1 bg-slate-200" />
           </div>
           <Link
-            href="/login"
+            href={`/login?next=${encodeURIComponent(
+              postSignupPath ||
+                (accountPurpose === "business"
+                  ? "/business"
+                  : "/citizen/dashboard"
+                )
+            )}`}
             className="flex w-full items-center justify-center rounded-xl border border-slate-200 px-5 py-3.5 text-sm font-bold text-[#17283d] transition hover:border-[#f26b38] hover:bg-orange-50 hover:text-[#e56735]"
           >
             Sign in to your account

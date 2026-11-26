@@ -4,12 +4,13 @@ import AuthBrandPanel from "@/components/auth/AuthBrandPanel";
 import { useState } from "react";
 import { loginUser, getCurrentUser } from "@/lib/auth";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+    const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const [rememberMe, setRememberMe] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [notice, setNotice] = useState({
         type: "",
         message: "",
@@ -39,12 +40,23 @@ async function handleSubmit(event) {
             "Login succeeded, but your browser session could not be verified."
         );
     }
-    setIsLoggedIn(true);
-
-    setNotice({
-      type: "success",
-      message: result.message,
-    });
+    // Read the intended destination from the Login URL.
+    const requestedDestination = new URLSearchParams(
+        window.location.search
+    ).get("next");
+    // Allow only known internal portal destinations.
+    const allowedDestinations = [
+        "/citizen/dashboard",
+        "/business",
+    ];
+    const destination = allowedDestinations.includes(
+        requestedDestination
+    )
+        ? requestedDestination
+        : "/citizen/dashboard";
+    // Redirect according to the selected portal.
+    router.replace(destination);
+    router.refresh();
 
     } catch (error) {
         setNotice({
@@ -147,13 +159,11 @@ async function handleSubmit(event) {
                         </div>
                         <button
                             type="submit"
-                            disabled={isSubmitting || isLoggedIn}
+                            disabled={isSubmitting}
                             className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#f26b38] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-orange-200/50 transition hover:-translate-y-0.5 hover:bg-[#e65b2b] hover:shadow-xl active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
                             >
                             {isSubmitting
                                 ? "Signing in..."
-                                : isLoggedIn
-                                ? "Signed in successfully"
                                 : "Sign in to TrafficSense"}
                                 <svg
                                     viewBox="0 0 24 24"
@@ -183,14 +193,6 @@ async function handleSubmit(event) {
                             >
                                 {notice.message}
                             </p>
-                        )}
-                        {isLoggedIn && (
-                            <a
-                                href="/citizen/dashboard"
-                                className="mt-4 flex w-full items-center justify-center rounded-xl bg-[#17283d] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#243b55]"
-                            >
-                                Continue to TrafficSense
-                            </a>
                         )}
                     </form>
                     <div className="my-8 flex items-center gap-4">

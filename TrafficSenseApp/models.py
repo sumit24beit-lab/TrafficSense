@@ -247,6 +247,13 @@ class BusinessMembership(models.Model):
         on_delete=models.CASCADE,
         related_name="business_memberships",
     )
+    reports_to = models.ForeignKey(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="direct_reports",
+    )
     role = models.CharField(
         max_length=20,
         choices=Role.choices,

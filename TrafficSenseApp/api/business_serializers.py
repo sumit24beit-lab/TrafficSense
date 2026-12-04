@@ -20,6 +20,7 @@ class BusinessSerializer(serializers.ModelSerializer):
         read_only=True,
     )
     membership_role = serializers.SerializerMethodField()
+    membership_id = serializers.SerializerMethodField()
     class Meta:
         model = Business
         fields = [
@@ -30,6 +31,7 @@ class BusinessSerializer(serializers.ModelSerializer):
             "description",
             "is_active",
             "membership_role",
+            "membership_id",
             "created_at",
             "updated_at",
         ]
@@ -37,6 +39,7 @@ class BusinessSerializer(serializers.ModelSerializer):
             "id",
             "is_active",
             "membership_role",
+            "membership_id",
             "created_at",
             "updated_at",
         ]
@@ -61,6 +64,27 @@ class BusinessSerializer(serializers.ModelSerializer):
             is_active=True,
         ).only("role").first()
         return membership.role if membership else None
+    def get_membership_id(self, obj):
+        """
+        Return the current user's active membership ID in this business.
+        """
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return None
+        # Use prefected memberships when available.
+        memberships = getattr(
+            obj,
+            "current_user_memberships",
+            None,
+        )
+        if memberships is not None:
+            return memberships[0].id if memberships else None
+        # Fallback for business detail or newly created instances.
+        membership = obj.memberships.filter(
+            user=request.user,
+            is_active=True,
+        ).only("id").first()
+        return membership.id if membership else None
 
 # Converts the membership record into readable information without exposing unnecessary internal user information.
 class BusinessMembershipSerializer(serializers.ModelSerializer):
@@ -79,6 +103,12 @@ class BusinessMembershipSerializer(serializers.ModelSerializer):
         source="get_role_display",
         read_only=True,
     )
+    reports_to_id = serializers.IntegerField(read_only=True)
+    reports_to_username = serializers.CharField(
+        source="reports_to.user.username",
+        read_only=True,
+        allow_null=True,
+    )
     class Meta:
         model = BusinessMembership
         fields = [
@@ -87,6 +117,8 @@ class BusinessMembershipSerializer(serializers.ModelSerializer):
             "email",
             "role",
             "role_label",
+            "reports_to_id",
+            "reports_to_username",
             "is_active",
             "joined_at",
             "updated_at",
@@ -106,6 +138,11 @@ class BusinessMembershipCreateSerializer(serializers.Serializer):
     )
     role = serializers.ChoiceField(
         choices=BusinessMembership.Role.choices,
+    )
+    reports_to_id = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=1,
     )
     def validate(self, attrs):
         User = get_user_model()
@@ -135,9 +172,14 @@ class BusinessMembershipUpdateSerializer(serializers.Serializer):
     is_active = serializers.BooleanField(
         required=False,
     )
+    reports_to_id = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=1,
+    )
     def validate(self, attrs):
         if not attrs:
-            raise serializers.ValidationError("Provide at least one field to update: role or is_active.")
+            raise serializers.ValidationError("Provide at least one field to update: role, is_active or reports_to_id.")
         return attrs
 
 class OperationalAreaSerializer(serializers.ModelSerializer):

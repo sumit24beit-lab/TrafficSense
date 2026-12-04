@@ -147,8 +147,42 @@ export async function getBusinessMembers(
     getBusinessResourcePath(businessId, "members"),
     { signal }
   );
-
   return normalizeCollection(data);
+}
+// Add an existing TrafficSense user to a business.
+export async function addBusinessMember(
+  businessId,
+  payload
+) {
+  return requestBusinessApi(
+    getBusinessResourcePath(businessId, "members"),
+    {
+      method: "POST",
+      payload,
+    }
+  );
+}
+
+// Update a member's role or active status.
+export async function updateBusinessMember(
+  businessId,
+  membershipId,
+  payload
+) {
+  const id  = Number(membershipId);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error("Invalid membership ID.");
+  }
+  return requestBusinessApi(
+    getBusinessResourcePath(
+      businessId,
+      `members/${id}`
+    ),
+    {
+      method: "PATCH",
+      payload,
+    }
+  );
 }
 
 // Retrieve operational areas.

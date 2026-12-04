@@ -37,6 +37,29 @@ OPERATIONAL_MEMBER_ROLES = {
     BusinessMembership.Role.DELIVERY_PARTNER,
 }
 
+def get_active_business_manager(business, manager_membership_id):
+    """
+    Retrieve an active Manager membership belonging to this business.
+    """
+    manager_membership = (
+        BusinessMembership.objects
+        .select_related("user")
+        .filter(
+            id=manager_membership_id,
+            business=business,
+            role=BusinessMembership.Role.MANAGER,
+            is_active=True,
+        )
+        .first()
+    )
+    if not manager_membership:
+        raise ValidationError({
+            "reports_to_id": (
+                "Select an active Manager belonging to this business."
+            )
+        })
+    return manager_membership
+
 class BusinessListCreateView(generics.ListCreateAPIView):
 
     """
@@ -86,7 +109,6 @@ class BusinessListCreateView(generics.ListCreateAPIView):
 # We use Prefetch to retrieve the current user's active memberships alongside their businesses.
 # This prevents unnecessary additional database queries when the serializer retrieves the user's role.
 
-
 class BusinessMembershipListCreateView(generics.GenericAPIView):
     """
     Allow authorised business members to view and add team members.
@@ -117,7 +139,10 @@ class BusinessMembershipListCreateView(generics.GenericAPIView):
         memberships = (
             BusinessMembership.objects
             .filter(business=business)
-            .select_related("user")
+            .select_related(
+                "user",
+                "reports_to__user",
+            )
             .order_by("role", "user__username")
         )
         serializer = BusinessMembershipSerializer(
@@ -172,7 +197,42 @@ class BusinessMembershipListCreateView(generics.GenericAPIView):
                 raise PermissionDenied(
                     "Managers can only add Dispatchers and Delivery Partners."
                 )
-
+            # Resolve the reporting Manager for Dispatcher memberships.
+            requested_manager_id = serializer._validated_data.get(
+                "reports_to_id"
+            )
+            assigned_manager = None
+            if requested_role == BusinessMembership.Role.DISPATCHER:
+                if actor_membership.role == BusinessMembership.Role.MANAGER:
+                    # Managers automatically supervise Dispatchers they add.
+                    if (
+                        requested_manager_id is not None
+                        and requested_manager_id != actor_membership.id
+                    ):
+                        raise ValidationError({
+                            "reports_to_id": (
+                                "Managers can only assign Dispatchers to themselves."
+                            )
+                        })
+                    assigned_manager = actor_membership
+                else:
+                    # Owners must explicitly select an active Manager.
+                    if requested_manager_id is None:
+                        raise ValidationError({
+                            "reports_to_id": (
+                                "Select an active Manager for this Dispatcher."
+                            )
+                        })
+                    assigned_manager = get_active_business_manager(
+                        business,
+                        requested_manager_id,
+                    )
+            elif requested_manager_id is not None:
+                raise ValidationError({
+                    "reports_to_id": (
+                        "Only Dispatcher memberships can have an assigned Manager."
+                    )
+                })
             existing_membership = (
                 BusinessMembership.objects
                 .select_for_update()
@@ -209,11 +269,12 @@ class BusinessMembershipListCreateView(generics.GenericAPIView):
 
                 existing_membership.role = requested_role
                 existing_membership.is_active = True
-
+                existing_membership.reports_to = assigned_manager
                 existing_membership.save(
                     update_fields=[
                         "role",
                         "is_active",
+                        "reports_to",
                         "updated_at",
                     ]
                 )
@@ -226,6 +287,7 @@ class BusinessMembershipListCreateView(generics.GenericAPIView):
                     business=business,
                     user=target_user,
                     role=requested_role,
+                    reports_to=assigned_manager,
                 )
 
                 response_status = 201
@@ -264,10 +326,13 @@ class BusinessMembershipDetailView(generics.GenericAPIView):
                 raise PermissionDenied(
                     "You do not have permission to manage memberships."
                 )
-            # The target membership must belong to this business.
+            # Retrieve the target membership within this business.
             membership = get_object_or_404(
-                BusinessMembership.objects.select_for_update().select_related(
-                    "user"
+                BusinessMembership.objects.select_for_update(
+                    of=("self",)
+                ).select_related(
+                    "user",
+                    "reports_to__user",
                 ),
                 pk=self.kwargs["membership_id"],
                 business=business,
@@ -282,6 +347,12 @@ class BusinessMembershipDetailView(generics.GenericAPIView):
                 "is_active",
                 membership.is_active,
             )
+            reporting_was_supplied = (
+                "reports_to_id" in serializer.validated_data
+            )
+            requested_manager_id = serializer.validated_data.get(
+                "reports_to_id"
+            )
             # Managers can manage operational members only.
             if actor_membership.role == BusinessMembership.Role.MANAGER:
                 if membership.role not in OPERATIONAL_MEMBER_ROLES:
@@ -293,8 +364,29 @@ class BusinessMembershipDetailView(generics.GenericAPIView):
                         "Managers can only assign Dispatcher "
                         "and Delivery Partner roles."
                     )
-            # Determine whether this operation would remove
-            # an active Owner from the business.
+                # Managers cannot manage another Manager's Dispatcher.
+                if (
+                    membership.role == BusinessMembership.Role.DISPATCHER
+                    and membership.reports_to_id not in (
+                        None,
+                        actor_membership.id,
+                    )
+                ):
+                    raise PermissionDenied(
+                        "You can only manage Dispatchers assigned to your team."
+                    )
+                # Managers cannot assign Dispatchers to other Managers.
+                if (
+                    reporting_was_supplied
+                    and requested_manager_id not in (
+                        None,
+                        actor_membership.id,
+                    )
+                ):
+                    raise PermissionDenied(
+                        "Managers can only assign Dispatchers to themselves."
+                    )
+            # Protect the last active Owner.
             removes_active_owner = (
                 membership.role == BusinessMembership.Role.OWNER
                 and membership.is_active
@@ -316,16 +408,84 @@ class BusinessMembershipDetailView(generics.GenericAPIView):
                 )
                 if active_owner_count <= 1:
                     raise PermissionDenied(
-                        "A business must retain at least "
-                        "one active Owner."
+                        "A business must retain at least one active Owner."
+                    )
+            # A Manager cannot be deactivated or demoted while
+            # Dispatchers are still assigned to that Manager.
+            removes_manager = (
+                membership.role == BusinessMembership.Role.MANAGER
+                and (
+                    requested_role != BusinessMembership.Role.MANAGER
+                    or not requested_status
+                )
+            )
+            if removes_manager and membership.direct_reports.exists():
+                raise ValidationError({
+                    "detail": (
+                        "Reassign or deactivate this Manager's Dispatchers "
+                        "before changing the Manager's role or status."
+                    )
+                })
+            # Determine the resulting reporting relationship.
+            assigned_manager = membership.reports_to
+            if requested_role != BusinessMembership.Role.DISPATCHER:
+                # Only Dispatcher memberships can have a reporting Manager.
+                if (
+                    reporting_was_supplied
+                    and requested_manager_id is not None
+                ):
+                    raise ValidationError({
+                        "reports_to_id": (
+                            "Only Dispatcher memberships can have "
+                            "an assigned Manager."
+                        )
+                    })
+                assigned_manager = None
+            elif not requested_status:
+                # Deactivated Dispatchers are removed from their Manager's team.
+                assigned_manager = None
+            elif actor_membership.role == BusinessMembership.Role.MANAGER:
+                # A Manager automatically supervises Dispatchers
+                # they reactivate or promote.
+                assigned_manager = actor_membership
+            else:
+                # Owners must select an active Manager when assigning
+                # an active Dispatcher.
+                if reporting_was_supplied:
+                    if requested_manager_id is None:
+                        raise ValidationError({
+                            "reports_to_id": (
+                                "Select an active Manager for this Dispatcher."
+                            )
+                        })
+                    assigned_manager = get_active_business_manager(
+                        business,
+                        requested_manager_id,
+                    )
+                else:
+                    # Preserve an existing valid assignment.
+                    if (
+                        membership.role != BusinessMembership.Role.DISPATCHER
+                        or membership.reports_to_id is None
+                    ):
+                        raise ValidationError({
+                            "reports_to_id": (
+                                "Select an active Manager for this Dispatcher."
+                            )
+                        })
+                    assigned_manager = get_active_business_manager(
+                        business,
+                        membership.reports_to_id,
                     )
             # Apply the validated changes.
             membership.role = requested_role
             membership.is_active = requested_status
+            membership.reports_to = assigned_manager
             membership.save(
                 update_fields=[
                     "role",
                     "is_active",
+                    "reports_to",
                     "updated_at",
                 ]
             )

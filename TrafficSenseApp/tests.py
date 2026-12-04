@@ -1220,6 +1220,14 @@ class BusinessListCreateAPITests(APITestCase):
             results[0]["membership_role"],
             BusinessMembership.Role.MANAGER,
         )
+        expected_membership = BusinessMembership.objects.get(
+            business=active_business,
+            user=self.user,
+        )
+        self.assertEqual(
+            results[0]["membership_id"],
+            expected_membership.id,
+        )
     def test_user_can_list_multiple_businesses(self):
         self.client.force_authenticate(user=self.user)
         business_one = Business.objects.create(
@@ -1228,12 +1236,12 @@ class BusinessListCreateAPITests(APITestCase):
         business_two = Business.objects.create(
             name="Business Two",
         )
-        BusinessMembership.objects.create(
+        membership_one = BusinessMembership.objects.create(
             business=business_one,
             user=self.user,
             role=BusinessMembership.Role.OWNER,
         )
-        BusinessMembership.objects.create(
+        membership_two = BusinessMembership.objects.create(
             business=business_two,
             user=self.user,
             role=BusinessMembership.Role.DISPATCHER,
@@ -1250,6 +1258,17 @@ class BusinessListCreateAPITests(APITestCase):
             business["name"]
             for business in results
         }
+        returned_membership_ids = {
+            business["name"]: business["membership_id"]
+            for business in results
+        }
+        self.assertEqual(
+            returned_membership_ids,
+            {
+                "Business One": membership_one.id,
+                "Business Two": membership_two.id,
+            },
+        )
         self.assertEqual(
             returned_names,
             {"Business One", "Business Two"},
@@ -1359,14 +1378,23 @@ class BusinessMembershipListCreateAPITests(APITestCase):
             role=role,
             is_active=is_active,
         )
-    def add_member(self, username, role, client=None):
+    def add_member(
+            self,
+            username,
+            role,
+            client=None,
+            reports_to_id=None,
+    ):
         api_client = client or self.client
+        payload = {
+            "username": username,
+            "role": role,
+        }
+        if reports_to_id is not None:
+            payload["reports_to_id"] = reports_to_id
         return api_client.post(
             self.url,
-            {
-                "username": username,
-                "role": role,
-            },
+            payload,
             format="json",
         )
     # --------------------------------
@@ -1437,6 +1465,43 @@ class BusinessMembershipListCreateAPITests(APITestCase):
             ).role,
             BusinessMembership.Role.MANAGER,
         )
+    def test_owner_can_add_dispatcher_with_selected_manager(self):
+        self.client.force_authenticate(user=self.owner)
+        response = self.add_member(
+            "new_business_member",
+            BusinessMembership.Role.DISPATCHER,
+            reports_to_id=self.manager_membership.id,
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        membership = BusinessMembership.objects.get(
+            business=self.business,
+            user=self.target,
+        )
+        self.assertEqual(
+            membership.role,
+            BusinessMembership.Role.DISPATCHER,
+        )
+        self.assertEqual(
+            membership.reports_to_id,
+            self.manager_membership.id,
+        )
+        self.assertEqual(
+            response.data["reports_to_username"],
+            "membership_manager",
+        )
+    def test_owner_cannot_add_dispatcher_without_manager(self):
+        self.client.force_authenticate(user=self.owner)
+        response = self.add_member(
+            "new_business_member",
+            BusinessMembership.Role.DISPATCHER,
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(
+            BusinessMembership.objects.filter(
+                business=self.business,
+                user=self.target,
+            ).exists()
+        )
     # --------------------------------
     # Manager permissions
     # --------------------------------
@@ -1446,12 +1511,38 @@ class BusinessMembershipListCreateAPITests(APITestCase):
             "new_business_member",
             BusinessMembership.Role.DISPATCHER,
         )
+        dispatcher_membership = BusinessMembership.objects.get(
+            business=self.business,
+            user=self.target,
+        )
         partner_response = self.add_member(
             "another_business_member",
             BusinessMembership.Role.DELIVERY_PARTNER,
         )
         self.assertEqual(dispatcher_response.status_code, 201)
+        self.assertEqual(
+            dispatcher_membership.reports_to_id,
+            self.manager_membership.id,
+        )
         self.assertEqual(partner_response.status_code, 201)
+    def test_manager_cannot_assign_dispatcher_to_another_manager(self):
+        other_manager = self.create_membership(
+            self.target_two,
+            BusinessMembership.Role.MANAGER,
+        )
+        self.client.force_authenticate(user=self.manager)
+        response = self.add_member(
+            "new_business_member",
+            BusinessMembership.Role.DISPATCHER,
+            reports_to_id=other_manager.id,
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(
+            BusinessMembership.objects.filter(
+                business=self.business,
+                user=self.target,
+            ).exists()
+        )
     def test_manager_cannot_add_owner_or_manager(self):
         self.client.force_authenticate(user=self.manager)
         for role in [
@@ -1541,6 +1632,7 @@ class BusinessMembershipListCreateAPITests(APITestCase):
         response = self.add_member(
             "new_business_member",
             BusinessMembership.Role.DISPATCHER,
+            reports_to_id=self.manager_membership.id,
         )
         self.assertEqual(response.status_code, 200)
         inactive_membership.refresh_from_db()
@@ -1687,13 +1779,48 @@ class BusinessMembershipDetailAPITests(APITestCase):
         self.client.force_authenticate(user=self.owner)
         response = self.patch_member(
             self.partner_membership,
-            {"role": BusinessMembership.Role.DISPATCHER},
+            {
+                "role": BusinessMembership.Role.DISPATCHER,
+                "reports_to_id": self.manager_membership.id,
+            },
         )
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200, response.data)
         self.partner_membership.refresh_from_db()
         self.assertEqual(
             self.partner_membership.role,
             BusinessMembership.Role.DISPATCHER,
+        )
+        self.assertEqual(
+            self.partner_membership.reports_to_id,
+            self.manager_membership.id,
+        )
+    def test_owner_can_reassign_dispatcher_to_another_manager(self):
+        second_manager = self.User.objects.create_user(
+            username="second_patch_manager",
+            password="TestPassword123!",
+        )
+        second_manager_membership = self.create_membership(
+            second_manager,
+            BusinessMembership.Role.MANAGER,
+        )
+        self.dispatcher_membership.reports_to = self.manager_membership
+        self.dispatcher_membership.save(update_fields=["reports_to"])
+        self.client.force_authenticate(user=self.owner)
+        response = self.patch_member(
+            self.dispatcher_membership,
+            {
+                "reports_to_id": second_manager_membership.id,
+            },
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.dispatcher_membership.refresh_from_db()
+        self.assertEqual(
+            self.dispatcher_membership.reports_to_id,
+            second_manager_membership.id,
+        )
+        self.assertEqual(
+            response.data["reports_to_username"],
+            "second_patch_manager",
         )
     def test_owner_can_deactivate_membership(self):
         self.client.force_authenticate(user=self.owner)
@@ -1749,25 +1876,84 @@ class BusinessMembershipDetailAPITests(APITestCase):
             ).count(),
             1,
         )
+    def test_owner_cannot_deactivate_or_demote_manager_with_dispatchers(self):
+        self.dispatcher_membership.reports_to = self.manager_membership
+        self.dispatcher_membership.save(update_fields=["reports_to"])
+        self.client.force_authenticate(user=self.owner)
+        payloads = [
+            {"is_active": False},
+            {"role": BusinessMembership.Role.DELIVERY_PARTNER},
+        ]
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                response = self.patch_member(
+                    self.manager_membership,
+                    payload,
+                )
+                self.assertEqual(response.status_code, 400)
+        self.manager_membership.refresh_from_db()
+        self.dispatcher_membership.refresh_from_db()
+        self.assertTrue(self.manager_membership.is_active)
+        self.assertEqual(
+            self.manager_membership.role,
+            BusinessMembership.Role.MANAGER,
+        )
+        self.assertEqual(
+            self.dispatcher_membership.reports_to_id,
+            self.manager_membership.id,
+        )
+    def test_owner_can_deactivate_dispatcher_and_clear_manager_assignment(self):
+        self.dispatcher_membership.reports_to = self.manager_membership
+        self.dispatcher_membership.save(update_fields=["reports_to"])
+        self.client.force_authenticate(user=self.owner)
+        response = self.patch_member(
+            self.dispatcher_membership,
+            {"is_active": False},
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.dispatcher_membership.refresh_from_db()
+        self.assertFalse(self.dispatcher_membership.is_active)
+        self.assertIsNone(
+            self.dispatcher_membership.reports_to_id,
+        )
+    def test_owner_can_convert_dispatcher_to_delivery_partner(self):
+        self.dispatcher_membership.reports_to = self.manager_membership
+        self.dispatcher_membership.save(update_fields=["reports_to"])
+        self.client.force_authenticate(user=self.owner)
+        response = self.patch_member(
+            self.dispatcher_membership,
+            {
+                "role": BusinessMembership.Role.DELIVERY_PARTNER,
+            },
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.dispatcher_membership.refresh_from_db()
+        self.assertEqual(
+            self.dispatcher_membership.role,
+            BusinessMembership.Role.DELIVERY_PARTNER,
+        )
+        self.assertIsNone(
+            self.dispatcher_membership.reports_to_id,
+        )
     # --------------------------------
     # Manager permissions
     # --------------------------------
 
     def test_manager_can_change_operational_member_role(self):
         self.client.force_authenticate(user=self.manager)
-
         response = self.patch_member(
             self.partner_membership,
             {"role": BusinessMembership.Role.DISPATCHER},
         )
-
-        self.assertEqual(response.status_code, 200)
-
+        self.assertEqual(response.status_code, 200, response.data)
         self.partner_membership.refresh_from_db()
-
         self.assertEqual(
             self.partner_membership.role,
             BusinessMembership.Role.DISPATCHER,
+        )
+        self.assertEqual(
+            self.partner_membership.reports_to_id,
+            self.manager_membership.id,
         )
 
     def test_manager_can_deactivate_operational_member(self):
@@ -1838,6 +2024,88 @@ class BusinessMembershipDetailAPITests(APITestCase):
         self.assertEqual(
             self.partner_membership.role,
             BusinessMembership.Role.DELIVERY_PARTNER,
+        )
+
+    def test_manager_cannot_modify_another_managers_dispatcher(self):
+        second_manager = self.User.objects.create_user(
+            username="second_patch_manager",
+            password="TestPassword123!",
+        )
+        second_manager_membership = self.create_membership(
+            second_manager,
+            BusinessMembership.Role.MANAGER,
+        )
+        self.dispatcher_membership.reports_to = second_manager_membership
+        self.dispatcher_membership.save(update_fields=["reports_to"])
+        self.client.force_authenticate(user=self.manager)
+        response = self.patch_member(
+            self.dispatcher_membership,
+            {"is_active": False},
+        )
+        self.assertEqual(response.status_code, 403)
+        self.dispatcher_membership.refresh_from_db()
+        self.assertTrue(self.dispatcher_membership.is_active)
+        self.assertEqual(
+            self.dispatcher_membership.reports_to_id,
+            second_manager_membership.id,
+        )
+
+    def test_manager_cannot_assign_dispatcher_to_another_manager(self):
+        second_manager = self.User.objects.create_user(
+            username="third_patch_manager",
+            password="TestPassword123!",
+        )
+        second_manager_membership = self.create_membership(
+            second_manager,
+            BusinessMembership.Role.MANAGER,
+        )
+        self.client.force_authenticate(user=self.manager)
+        response = self.patch_member(
+            self.partner_membership,
+            {
+                "role": BusinessMembership.Role.DISPATCHER,
+                "reports_to_id": second_manager_membership.id,
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        self.partner_membership.refresh_from_db()
+        self.assertEqual(
+            self.partner_membership.role,
+            BusinessMembership.Role.DELIVERY_PARTNER,
+        )
+        self.assertIsNone(
+            self.partner_membership.reports_to_id,
+        )
+    def test_manager_can_deactivate_and_reactivate_own_dispatcher(self):
+        self.dispatcher_membership.reports_to = self.manager_membership
+        self.dispatcher_membership.save(update_fields=["reports_to"])
+        self.client.force_authenticate(user=self.manager)
+        deactivate_response = self.patch_member(
+            self.dispatcher_membership,
+            {"is_active": False},
+        )
+        self.assertEqual(
+            deactivate_response.status_code,
+            200,
+            deactivate_response.data,
+        )
+        self.dispatcher_membership.refresh_from_db()
+        self.assertFalse(self.dispatcher_membership.is_active)
+        self.assertIsNone(self.dispatcher_membership.reports_to_id)
+        reactivate_response = self.patch_member(
+            self.dispatcher_membership,
+            {"is_active": True},
+        )
+        self.assertEqual(
+            reactivate_response.status_code,
+            200,
+            reactivate_response.data,
+        )
+        self.dispatcher_membership.refresh_from_db()
+        self.assertTrue(self.dispatcher_membership.is_active)
+        self.assertEqual(
+            self.dispatcher_membership.reports_to_id,
+            self.manager_membership.id,
         )
 
     # --------------------------------

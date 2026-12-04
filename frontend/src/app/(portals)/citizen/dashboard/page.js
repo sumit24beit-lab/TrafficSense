@@ -10,6 +10,8 @@ import {
   getSavedPlaces,
 } from "@/lib/traffic";
 
+import { getBusinesses } from "@/lib/business";
+
 const quickActions = [
   {
     number: "01",
@@ -44,7 +46,20 @@ const SEVERITY_STYLES = {
   severe: "bg-red-50 text-red-700",
 };
 
+const BUSINESS_ROLE_LABELS = {
+  owner: "Owner",
+  manager: "Manager",
+  dispatcher: "Dispatcher",
+  delivery_partner: "Delivery Partner",
+};
+
 function normalizeSavedPlaces(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.results)) return data.results;
+  return [];
+}
+
+function normalizeBusinesses(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.results)) return data.results;
   return [];
@@ -74,6 +89,8 @@ export default function CitizenDashboard() {
     reportsError: "",
     placesError: "",
     error: "",
+    businessWorkspaces: [],
+    businessesError: "",
   });
 
   useEffect(() => {
@@ -91,7 +108,7 @@ export default function CitizenDashboard() {
           return;
         }
 
-        const [reportsResult, placesResult] =
+        const [reportsResult, placesResult, businessesResult] =
           await Promise.allSettled([
             getMyTrafficReports({
               page: 1,
@@ -99,6 +116,9 @@ export default function CitizenDashboard() {
               signal: controller.signal,
             }),
             getSavedPlaces({
+              signal: controller.signal,
+            }),
+            getBusinesses({
               signal: controller.signal,
             }),
           ]);
@@ -115,10 +135,24 @@ export default function CitizenDashboard() {
             ? placesResult.value
             : null;
 
+        const businessData =
+          businessesResult.status === "fulfilled"
+            ? businessesResult.value
+            : null;
+
+        const businessWorkspaces = normalizeBusinesses(businessData);
+
         const savedPlaces = normalizeSavedPlaces(placeData);
 
         setDashboard({
           status: "ready",
+
+          businessWorkspaces,
+          businessesError:
+            businessesResult.status === "rejected"
+              ? businessesResult.reason?.message ||
+                "Unable to load your business workspaces."
+              : "",
 
           totalReports: reportData?.count ?? null,
 
@@ -146,6 +180,7 @@ export default function CitizenDashboard() {
 
           error: "",
         });
+
       } catch (err) {
         if (!active) return;
 
@@ -197,6 +232,11 @@ export default function CitizenDashboard() {
       </div>
     );
   }
+
+  const activeBusinessWorkspaces =
+    dashboard.businessWorkspaces.filter(
+      (business) => business.is_active
+    );
 
   return (
     <div className="space-y-9">
@@ -280,6 +320,75 @@ export default function CitizenDashboard() {
 
         </div>
       </section>
+
+      {/* BUSINESS WORKSPACES */}
+      {dashboard.businessesError ? (
+        <section
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-5"
+        >
+          <h2 className="font-bold text-red-800">
+            Unable to load business workspaces
+          </h2>
+          <p className="mt-2 text-sm text-red-700">
+            {dashboard.businessesError}
+          </p>
+        </section>
+      ) : activeBusinessWorkspaces.length > 0 ? (
+        <section>
+          <div className="mb-5">
+            <p className="text-xs font-bold tracking-[0.2em] text-accent">
+              BUSINESS ACCESS
+            </p>
+            <h2 className="mt-2 text-xl font-bold text-primary">
+              Your business workspaces
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Switch to a business workspace where you have an active membership.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {activeBusinessWorkspaces.map((business) => (
+              <article
+                key={business.id}
+                className="flex flex-col rounded-2xl border border-border bg-surface p-6 transition hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#17283d] text-white">
+                    <span className="text-lg font-bold">
+                      {business.name?.charAt(0)?.toUpperCase() || "B"}
+                    </span>
+                  </div>
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    Active
+                  </span>
+                </div>
+                <h3 className="mt-5 text-lg font-bold text-primary">
+                  {business.name}
+                </h3>
+                <p className="mt-1 text-sm text-muted">
+                  {business.business_type_label || "Business workspace"}
+                </p>
+                <div className="mt-5 rounded-xl bg-background p-3">
+                  <p className="text-xs text-muted">
+                    Your role
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-primary">
+                    {BUSINESS_ROLE_LABELS[business.membership_role] || "Business member"}
+                  </p>
+                </div>
+                <Link
+                  href={`/business/${business.id}/dashboard`}
+                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#17283d] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#263d58]"
+                >
+                  Open Workspace
+                  <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* PRIMARY ACTION */}
       <section className="relative overflow-hidden rounded-2xl bg-[#17283d] p-7 text-white sm:p-9">

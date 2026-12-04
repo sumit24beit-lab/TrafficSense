@@ -8,7 +8,9 @@ export default function LocationAutocomplete({
   disabled = false,
   label = "Incident location",
   placeholder = "Search a road, landmark or area...",
+  inputId = "traffic-location",
 }) {
+  const suggestionsId = `${inputId}-suggestions`;
   const [query, setQuery] = useState(
     selectedLocation?.formatted || ""
   );
@@ -105,7 +107,7 @@ export default function LocationAutocomplete({
   return (
     <div className="relative space-y-2">
       <label
-        htmlFor="traffic-location"
+        htmlFor={inputId}
         className="block text-sm font-semibold text-foreground"
       >
         {label}
@@ -113,7 +115,7 @@ export default function LocationAutocomplete({
       </label>
 
       <input
-        id="traffic-location"
+        id={inputId}
         type="search"
         role="combobox"
         value={query}
@@ -130,7 +132,7 @@ export default function LocationAutocomplete({
         aria-autocomplete="list"
         aria-haspopup="listbox"
         aria-expanded={isOpen && suggestions.length > 0}
-        aria-controls="location-suggestions"
+        aria-controls={suggestionsId}
       />
 
       {isOpen && query.trim().length >= 3 && (
@@ -143,7 +145,7 @@ export default function LocationAutocomplete({
 
           {!loading && suggestions.length > 0 && (
             <ul
-              id="location-suggestions"
+              id={suggestionsId}
               role="listbox"
               className="max-h-64 overflow-y-auto py-1"
             >

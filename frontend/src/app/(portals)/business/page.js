@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import BusinessLogoutButton from "@/components/business/BusinessLogoutButton";
 
 import {
   getBusinesses,
@@ -188,8 +188,11 @@ export default function BusinessWorkspacePage() {
             </p>
           </div>
 
-          <div className="hidden h-12 w-12 items-center justify-center rounded-2xl border border-slate-700 bg-slate-800 text-lg font-bold text-teal-400 sm:flex">
-            TS
+          <div className="flex items-center gap-4">
+            <div className="hidden h-12 w-12 items-center justify-center rounded-2xl border border-slate-700 bg-slate-800 text-lg font-bold text-teal-400 sm:flex">
+              TS
+            </div>
+            <BusinessLogoutButton />
           </div>
         </div>
       </header>

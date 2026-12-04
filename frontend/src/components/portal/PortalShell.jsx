@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { logoutUser } from "@/lib/auth";
 import TrafficLogo from "@/components/auth/TrafficLogo";
 const navigationItems = [
@@ -117,7 +117,6 @@ function MenuButton({ onClick, label, expanded }) {
 export default function PortalShell({ children }) {
   const pathname = usePathname() || "";
   const [mobileOpen, setMobileOpen] = useState(false);
-  const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const activeItem = navigationItems.find((item) => {
@@ -138,8 +137,7 @@ export default function PortalShell({ children }) {
     setLogoutError("");
     try {
       await logoutUser();
-      router.replace("/login");
-      router.refresh();
+      window.location.replace("/login");
     } catch (error) {
       setLogoutError(
         error.message || "Unable to log out. Please try again."

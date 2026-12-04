@@ -557,3 +557,29 @@ class DeliveryTrip(models.Model):
             f"{self.origin_location} to "
             f"{self.destination_location}"
         )
+
+class UserPortalPreference(models.Model):
+    """
+    Stores the user's preferred starting portal.
+    This is separate from business membership roles.
+    """
+    class Portal(models.TextChoices):
+        CITIZEN = "citizen", "Citizen"
+        BUSINESS = "business", "Business"
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="portal_preference",
+    )
+    preferred_portal = models.CharField(
+        max_length=10,
+        choices=Portal.choices,
+        default=Portal.CITIZEN,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    def __str__(self):
+        return (
+            f"{self.user.get_username()} - "
+            f"{self.get_preferred_portal_display()}"
+        )

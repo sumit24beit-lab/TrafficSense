@@ -41,19 +41,23 @@ async function handleSubmit(event) {
         );
     }
     // Read the intended destination from the Login URL.
-    const requestedDestination = new URLSearchParams(
-        window.location.search
-    ).get("next");
+    const currentUrlParams = new URLSearchParams(window.location.search);
+    const requestedDestination = currentUrlParams.get("next");
     // Allow only known internal portal destinations.
     const allowedDestinations = [
         "/citizen/dashboard",
         "/business",
     ];
+    const preferredPortal = result?.user?.preferredPortal;
+    const defaultDestination =
+        preferredPortal === "business"
+        ? "/business"
+        : "/citizen/dashboard"
     const destination = allowedDestinations.includes(
         requestedDestination
     )
         ? requestedDestination
-        : "/citizen/dashboard";
+        : defaultDestination;
     // Redirect according to the selected portal.
     router.replace(destination);
     router.refresh();

@@ -15,6 +15,8 @@ from django.contrib.auth import (
     logout as auth_logout,
 )
 from django.views.decorators.cache import never_cache
+from .models import UserPortalPreference
+
 @require_GET
 @ensure_csrf_cookie
 def csrf_token_view(request):
@@ -54,6 +56,19 @@ def signup_api_view(request):
             },
             status=400,
         )
+    # Validate the selected account purpose.
+    account_purpose = payload.get(
+        "accountPurpose",
+        UserPortalPreference.Portal.CITIZEN,
+    )
+    if account_purpose not in UserPortalPreference.Portal.values:
+        return JsonResponse(
+            {
+                "success": False,
+                "message": "Invalid account purpose selected.",
+            },
+            status=400,
+        )
     # Validate the submitted account details
     form = TrafficSenseSignupForm(
         data={
@@ -76,10 +91,14 @@ def signup_api_view(request):
             },
             status=400, # Indicates invalid submitted information.
         )
-    # Save the account atomically
+    # Create the account and save its preferred portal atomically.
     try:
         with transaction.atomic():
             user = form.save()
+            UserPortalPreference.objects.create(
+                user=user,
+                preferred_portal=account_purpose,
+            )
     except IntegrityError:
         return JsonResponse(
             {
@@ -96,6 +115,7 @@ def signup_api_view(request):
             "user": {
                 "username": user.username,
                 "email": user.email,
+                "preferredPortal": account_purpose,
             },
         },
         status=201, # Indicates successful resource creation.
@@ -201,6 +221,13 @@ def login_api_view(request):
         request.session.set_expiry(settings.SESSION_COOKIE_AGE)
     else:
         request.session.set_expiry(0)
+    # Retrieve the user's preferred starting portal.
+    preference, _ = UserPortalPreference.objects.get_or_create(
+        user=user,
+        defaults={
+            "preferred_portal": UserPortalPreference.Portal.CITIZEN,
+        },
+    )
     return JsonResponse(
         {
             "success": True,
@@ -208,6 +235,7 @@ def login_api_view(request):
             "user": {
                 "username": user.get_username(),
                 "email": user.email,
+                "preferredPortal":preference.preferred_portal,
             },
         },
         status=200,

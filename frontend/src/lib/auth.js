@@ -44,6 +44,7 @@ export async function signupUser({
   email,
   password,
   confirmPassword,
+  accountPurpose,
 }) {
   const csrfToken = await getCsrfToken();
 
@@ -61,6 +62,7 @@ export async function signupUser({
         email,
         password,
         confirmPassword,
+        accountPurpose,
       }),
     }
   );

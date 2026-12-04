@@ -55,6 +55,7 @@ async function handleSubmit(event) {
       email,
       password,
       confirmPassword,
+      accountPurpose,
     });
 
     // Determine the user's preferred starting destination.

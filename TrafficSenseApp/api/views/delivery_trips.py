@@ -265,6 +265,14 @@ class DeliveryTripListCreateView(
                 },
             )
             serializer.is_valid(raise_exception=True)
+            completed_at = serializer.validated_data.get("completed_at")
+            # Delivery Partners can create in-progress trips, but cannot directly create already-completed trips.
+            if (
+                actor_membership.role
+                == BusinessMembership.Role.DELIVERY_PARTNER
+                and completed_at is not None
+            ):
+                raise PermissionDenied("Delivery Partners cannot create already-completed trips.")
             delivery_partner = serializer.validated_data["delivery_partner"]
             # Delivery Partners can only record their own trips.
             if (

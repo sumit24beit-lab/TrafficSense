@@ -7,6 +7,7 @@ from TrafficSenseApp.models import (
     DeliveryTrip,
     OperationalArea,
 )
+from django.utils import timezone
 
 class DeliveryTripSerializer(serializers.ModelSerializer):
     """
@@ -196,21 +197,28 @@ class DeliveryTripCreateSerializer(serializers.ModelSerializer):
         - In progress: completed_at is None
         - Completed: completed_at contains a valid timestamp.
         """
-        # Convert the supplied username into the actual User object.
         delivery_partner = attrs.pop("delivery_partner_username")
         attrs["delivery_partner"] = delivery_partner
+        now = timezone.now()
         started_at = attrs["started_at"]
-        completed_at = attrs.get("completed_at")
-        # Validate completion time only when provided
-        if (
-            completed_at is not None
-            and completed_at <= started_at
-        ):
+        if started_at > now:
             raise serializers.ValidationError({
-                "completed_at": (
-                    "Completion time must be later than the starting time."
-                )
+                "started_at": "Trip starting time cannot be in the future."
             })
+        completed_at = attrs.get("completed_at")
+        if completed_at is not None:
+            if completed_at <= started_at:
+                raise serializers.ValidationError({
+                    "completed_at": (
+                        "Completion time must be later than the starting time."
+                    )
+                })
+            if completed_at > now:
+                raise serializers.ValidationError({
+                    "completed_at": (
+                        "Trip completion time cannot be in the future."
+                    )
+                })
         return attrs
     def create(self, validated_data):
         """

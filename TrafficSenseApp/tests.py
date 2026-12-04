@@ -2904,6 +2904,8 @@ class DeliveryTripAPITests(APITestCase):
             self.list_url,
             self.trip_payload(
                 delivery_partner_username=self.partner.username,
+                completed_at=None,
+                distance_km=None,
             ),
             format="json",
         )
@@ -2911,6 +2913,19 @@ class DeliveryTripAPITests(APITestCase):
         trip = DeliveryTrip.objects.get(id=response.data["id"])
         self.assertEqual(trip.delivery_partner, self.partner)
         self.assertEqual(trip.recorded_by, self.partner)
+        self.assertIsNone(trip.completed_at)
+    def test_delivery_partner_cannot_create_completed_trip(self):
+        self.client.force_authenticate(user=self.partner)
+        response = self.client.post(
+            self.list_url,
+            self.trip_payload(),
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            DeliveryTrip.objects.filter(business=self.business).count(),
+            2,
+        )
     def test_delivery_partner_cannot_record_another_partners_trip(self):
         self.client.force_authenticate(user=self.partner)
         response = self.client.post(
@@ -3013,6 +3028,44 @@ class DeliveryTripAPITests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 400)
+    def test_trip_rejects_future_starting_time(self):
+        future_start = timezone.now() + timedelta(minutes=30)
+        self.client.force_authenticate(user=self.owner)
+        response = self.client.post(
+            self.list_url,
+            self.trip_payload(
+                started_at=future_start.isoformat(),
+                completed_at=None,
+                distance_km=None,
+            ),
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            DeliveryTrip.objects.filter(
+                business=self.business
+            ).count(),
+            2,
+        )
+    def test_trip_rejects_future_completion_time(self):
+        now = timezone.now()
+        future_completion = now + timedelta(minutes=30)
+        self.client.force_authenticate(user=self.owner)
+        response = self.client.post(
+            self.list_url,
+            self.trip_payload(
+                started_at=(
+                    now - timedelta(minutes=30)
+                ).isoformat(),
+                completed_at=future_completion.isoformat(),
+            ),
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            DeliveryTrip.objects.filter(business=self.business).count(),
+            2,
+        )
     # --------------------------------
     # Delivery trip filtering
     # --------------------------------

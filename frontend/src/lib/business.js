@@ -198,35 +198,6 @@ export async function getOperationalAreas(
   return normalizeCollection(data);
 }
 
-// Retrieve delivery trip records.
-export async function getDeliveryTrips(
-  businessId,
-  { signal } = {}
-) {
-  const data = await requestBusinessApi(
-    getBusinessResourcePath(
-      businessId,
-      "delivery-trips"
-    ),
-    { signal }
-  );
-
-  return normalizeCollection(data);
-}
-
-// Retrieve delivery trip analytics.
-export async function getDeliveryTripAnalytics(
-  businessId,
-  { signal } = {}
-) {
-  return requestBusinessApi(
-    getBusinessResourcePath(
-      businessId,
-      "delivery-trips/analytics"
-    ),
-    { signal }
-  );
-}
 // Create an operational area for a business.
 export async function createOperationalArea(
   businessId,
@@ -262,5 +233,118 @@ export async function updateOperationalArea(
       method: "PATCH",
       payload,
     }
+  );
+}
+
+// Retrieve delivery trips with optional filters.
+export async function getDeliveryTrips(
+  businessId,
+  { signal, filters = {} } = {}
+) {
+  const params = new URLSearchParams();
+
+  for (const key of [
+    "delivery_partner_username",
+    "date_from",
+    "date_to",
+  ]) {
+    const value = filters[key];
+
+    if (value !== undefined && value !== null && String(value).trim()) {
+      params.set(key, String(value).trim());
+    }
+  }
+
+  const query = params.toString();
+  const path = getBusinessResourcePath(
+    businessId,
+    "delivery-trips"
+  );
+
+  const data = await requestBusinessApi(
+    query ? `${path}?${query}` : path,
+    { signal }
+  );
+
+  return normalizeCollection(data);
+}
+
+// Retrieve delivery trip analytics with optional filters.
+export async function getDeliveryTripAnalytics(
+  businessId,
+  { signal, filters = {} } = {}
+) {
+  const params = new URLSearchParams();
+
+  for (const key of [
+    "delivery_partner_username",
+    "date_from",
+    "date_to",
+  ]) {
+    const value = filters[key];
+
+    if (value !== undefined && value !== null && String(value).trim()) {
+      params.set(key, String(value).trim());
+    }
+  }
+
+  const query = params.toString();
+  const path = getBusinessResourcePath(
+    businessId,
+    "delivery-trips/analytics"
+  );
+
+  return requestBusinessApi(
+    query ? `${path}?${query}` : path,
+    { signal }
+  );
+}
+
+// Create an in-progress or historical delivery trip.
+export async function createDeliveryTrip(businessId, payload) {
+  return requestBusinessApi(
+    getBusinessResourcePath(businessId, "delivery-trips"),
+    {
+      method: "POST",
+      payload,
+    }
+  );
+}
+
+// Complete an existing in-progress delivery trip.
+export async function completeDeliveryTrip(
+  businessId,
+  tripId,
+  payload = {}
+) {
+  const id = Number(tripId);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error("Invalid delivery trip ID.");
+  }
+
+  return requestBusinessApi(
+    getBusinessResourcePath(
+      businessId,
+      `delivery-trips/${id}/complete`
+    ),
+    {
+      method: "POST",
+      payload,
+    }
+  );
+}
+
+// Retrieve active traffic disruptions affecting business operational areas.
+export async function getBusinessTrafficDisruptions(
+  businessId,
+  { signal } = {}
+) {
+  return requestBusinessApi(
+    getBusinessResourcePath(
+      businessId,
+      "traffic-disruptions"
+    ),
+    { signal }
   );
 }

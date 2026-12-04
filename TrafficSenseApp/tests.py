@@ -1435,7 +1435,7 @@ class BusinessMembershipListCreateAPITests(APITestCase):
     # --------------------------------
     # Owner membership management
     # --------------------------------
-    def test_owner_can_add_delivert_partner(self):
+    def test_owner_can_add_delivery_partner(self):
         self.client.force_authenticate(user=self.owner)
         response = self.add_member(
             "new_business_member",
@@ -3750,3 +3750,214 @@ class DeliveryTripAPITests(APITestCase):
         self.assertEqual(trip.destination_location, original_destination)
         self.assertEqual(trip.distance_km, Decimal("6.50"))
         self.assertIsNotNone(trip.completed_at)
+
+
+class BusinessTrafficDisruptionsAPITests(APITestCase):
+    def setUp(self):
+        self.User = get_user_model()
+        self.owner = self.User.objects.create_user(
+            username="disruption_owner",
+            password="TestPassword123!",
+        )
+        self.manager = self.User.objects.create_user(
+            username="disruption_manager",
+            password="TestPassword123!",
+        )
+        self.dispatcher = self.User.objects.create_user(
+            username="disruption_dispatcher",
+            password="TestPassword123!",
+        )
+        self.partner = self.User.objects.create_user(
+            username="disruption_partner",
+            password="TestPassword123!",
+        )
+        self.outsider = self.User.objects.create_user(
+            username="disruption_outsider",
+            password="TestPassword123!",
+        )
+        self.business = Business.objects.create(
+            name="Traffic Disruption Test Business",
+            created_by=self.owner,
+        )
+        self.owner_membership = self.create_membership(
+            self.owner,
+            BusinessMembership.Role.OWNER,
+        )
+        self.manager_membership = self.create_membership(
+            self.manager,
+            BusinessMembership.Role.MANAGER,
+        )
+        self.dispatcher_membership = self.create_membership(
+            self.dispatcher,
+            BusinessMembership.Role.DISPATCHER,
+        )
+        self.partner_membership = self.create_membership(
+            self.partner,
+            BusinessMembership.Role.DELIVERY_PARTNER,
+        )
+        self.area = self.create_area()
+        self.url = reverse(
+            "business-traffic-disruptions",
+            kwargs={"business_id": self.business.id},
+        )
+    def create_membership(self, user, role, is_active=True):
+        return BusinessMembership.objects.create(
+            business=self.business,
+            user=user,
+            role=role,
+            is_active=is_active,
+        )
+    def create_area(self, **overrides):
+        data = {
+            "business": self.business,
+            "name": "Panvel Central",
+            "location_name": "Panvel, Maharashtra",
+            "latitude": "18.989166",
+            "longitude": "73.121222",
+            "radius_km": "3.00",
+            "created_by": self.owner,
+        }
+        data.update(overrides)
+        return OperationalArea.objects.create(**data)
+    def create_report(
+        self,
+        location_name="Panvel Traffic Junction",
+        latitude="18.994166",
+        longitude="73.121222",
+        expires_at=None,
+    ):
+        return TrafficReport.objects.create(
+            location_name=location_name,
+            latitude=latitude,
+            longitude=longitude,
+            report_type=TrafficReport.ReportType.HEAVY_TRAFFIC,
+            severity=TrafficReport.Severity.HIGH,
+            description="Traffic disruption test report.",
+            expires_at=(
+                expires_at
+                if expires_at is not None
+                else timezone.now() + timedelta(hours=1)
+            ),
+        )
+    # --------------------------------
+    # Authentication and permissions
+    # --------------------------------
+    def test_unauthenticated_user_cannot_view_disruptions(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+    def test_owner_manager_and_dispatcher_can_view_disruptions(self):
+        for user in (
+            self.owner,
+            self.manager,
+            self.dispatcher,
+        ):
+            with self.subTest(role=user.username):
+                self.client.force_authenticate(user=user)
+
+                response = self.client.get(self.url)
+
+                self.assertEqual(
+                    response.status_code,
+                    200,
+                    response.data,
+                )
+                self.assertIn("summary", response.data)
+                self.assertIn("results", response.data)
+    def test_delivery_partner_cannot_view_disruptions(self):
+        self.client.force_authenticate(user=self.partner)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+    def test_user_without_business_membership_cannot_view_disruptions(self):
+        self.client.force_authenticate(user=self.outsider)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 404)
+    def test_inactive_member_cannot_view_disruptions(self):
+        self.owner_membership.is_active = False
+        self.owner_membership.save(update_fields=["is_active"])
+        self.client.force_authenticate(user=self.owner)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 404)
+    # --------------------------------
+    # Traffic disruption matching
+    # --------------------------------
+    def test_only_active_reports_inside_area_radius_are_returned(self):
+        active_report = self.create_report()
+        self.create_report(
+            location_name="Far Traffic Junction",
+            latitude="19.050000",
+            longitude="73.121222",
+        )
+        self.create_report(
+            location_name="Expired Traffic Junction",
+            latitude="18.989166",
+            longitude="73.121222",
+            expires_at=timezone.now() - timedelta(minutes=10),
+        )
+        self.create_report(
+            location_name="Report Without Coordinates",
+            latitude=None,
+            longitude=None,
+        )
+        self.client.force_authenticate(user=self.owner)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(
+            response.data["results"][0]["report"]["id"],
+            active_report.id,
+        )
+        self.assertEqual(
+            response.data["results"][0]["affected_areas"][0]["id"],
+            self.area.id,
+        )
+    def test_one_report_can_affect_multiple_operational_areas(self):
+        second_area = self.create_area(
+            name="Panvel East",
+            location_name="Panvel East, Maharashtra",
+            latitude="18.991000",
+            longitude="73.122000",
+            radius_km="3.00",
+        )
+        report = self.create_report(
+            latitude="18.990000",
+            longitude="73.121500",
+        )
+        self.client.force_authenticate(user=self.owner)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200, response.data)
+        # One report must be counted only once.
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(
+            response.data["summary"]["active_disruption_count"],
+            1,
+        )
+        affected_areas = (
+            response.data["results"][0]["affected_areas"]
+        )
+        affected_area_ids = {
+            area["id"] for area in affected_areas
+        }
+        self.assertEqual(
+            affected_area_ids,
+            {self.area.id, second_area.id},
+        )
+        self.assertEqual(
+            response.data["summary"]["affected_area_count"],
+            2,
+        )
+        self.assertEqual(
+            response.data["results"][0]["report"]["id"],
+            report.id,
+        )
+    def test_inactive_operational_area_is_not_considered(self):
+        self.area.is_active = False
+        self.area.save(update_fields=["is_active"])
+        self.create_report()
+        self.client.force_authenticate(user=self.owner)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["count"], 0)
+        self.assertEqual(
+            response.data["summary"]["operational_area_count"],
+            0,
+        )

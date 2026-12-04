@@ -25,6 +25,9 @@ from TrafficSenseApp.api.views.delivery_trips import (
     DeliveryTripAnalyticsView,
     DeliveryTripCompleteView,
 )
+from TrafficSenseApp.api.views.business_traffic_disruptions import (
+    BusinessTrafficDisruptionsView,
+)
 
 urlpatterns = [
     # Community traffic reports
@@ -108,5 +111,10 @@ urlpatterns = [
         "businesses/<int:business_id>/delivery-trips/<int:trip_id>/complete/",
         DeliveryTripCompleteView.as_view(),
         name="delivery-trip-complete",
+    ),
+    path(
+        "businesses/<int:business_id>/traffic-disruptions/",
+        BusinessTrafficDisruptionsView.as_view(),
+        name="business-traffic-disruptions",
     ),
 ]

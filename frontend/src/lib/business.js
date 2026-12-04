@@ -227,3 +227,40 @@ export async function getDeliveryTripAnalytics(
     { signal }
   );
 }
+// Create an operational area for a business.
+export async function createOperationalArea(
+  businessId,
+  payload
+) {
+  return requestBusinessApi(
+    getBusinessResourcePath(businessId, "areas"),
+    {
+      method: "POST",
+      payload,
+    }
+  );
+}
+
+// Update an operational area's details or active status.
+export async function updateOperationalArea(
+  businessId,
+  areaId,
+  payload
+) {
+  const id = Number(areaId);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error("Invalid operational area ID.");
+  }
+
+  return requestBusinessApi(
+    getBusinessResourcePath(
+      businessId,
+      `areas/${id}`
+    ),
+    {
+      method: "PATCH",
+      payload,
+    }
+  );
+}

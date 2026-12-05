@@ -19,6 +19,42 @@ from django.core.exceptions import ImproperlyConfigured
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+def env_bool(name, default=False):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    value = value.strip().lower()
+    if value in {"true", "1", "yes", "on"}:
+        return True
+    if value in {"false", "0", "no", "off"}:
+        return False
+    raise ImproperlyConfigured(
+        f"{name} must be a valid boolean value."
+    )
+def env_list(name, default):
+    value = os.getenv(name, default)
+    return [
+        item.strip()
+        for item in value.split(",")
+        if item.strip()
+    ]
+
+def env_samesite(name, default="Lax"):
+    value = os.getenv(name, default).strip()
+    allowed_values = {"Strict", "Lax", "None"}
+    if value not in allowed_values:
+        raise ImproperlyConfigured(
+            f"{name} must be one of: Strict, Lax, None."
+        )
+    if value == "None" and not env_bool(
+        "SESSION_COOKIE_SECURE" if name == "SESSION_COOKIE_SAMESITE"
+        else "CSRF_COOKIE_SECURE",
+        default=not DEBUG,
+    ):
+        raise ImproperlyConfigured(
+            f"{name}=None requires its corresponding secure cookie setting to be True."
+        )
+    return value
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -31,9 +67,12 @@ if not SECRET_KEY:
     )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env_bool("DEBUG", default=True)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env_list(
+    "ALLOWED_HOSTS",
+    "localhost,127.0.0.1",
+)
 
 # Allow external map tile providers to receive the page origin.
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
@@ -188,13 +227,38 @@ REST_FRAMEWORK = {
 # --------------------------------------------------
 # CORS CONFIGURATION
 # --------------------------------------------------
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000", # CORS_ALLOWED_ORIGINS permits our Next.js development frontend.
-]
-CORS_ALLOW_CREDENTIALS = True # CORS_ALLOW_CREDENTIALS permits browser requests to include cookies.
+CORS_ALLOWED_ORIGINS = env_list(
+    "CORS_ALLOWED_ORIGINS",
+    "http://localhost:3000",
+)
+CORS_ALLOW_CREDENTIALS = True
+
 # --------------------------------------------------
 # CSRF CONFIGURATION
 # --------------------------------------------------
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:3000", # - CSRF_TRUSTED_ORIGINS allows Django's CSRF origin validation to recognise our frontend.
-]
+CSRF_TRUSTED_ORIGINS = env_list(
+    "CSRF_TRUSTED_ORIGINS",
+    "http://localhost:3000",
+)
+
+# --------------------------------------------------
+# SESSION AND COOKIE SECURITY
+# --------------------------------------------------
+SESSION_COOKIE_SECURE = env_bool(
+    "SESSION_COOKIE_SECURE",
+    default=not DEBUG,
+)
+CSRF_COOKIE_SECURE = env_bool(
+    "CSRF_COOKIE_SECURE",
+    default=not DEBUG,
+)
+SESSION_COOKIE_SAMESITE = env_samesite(
+    "SESSION_COOKIE_SAMESITE",
+)
+CSRF_COOKIE_SAMESITE = env_samesite(
+    "CSRF_COOKIE_SAMESITE",
+)
+
+# Session lifetime
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # 14 days
+SESSION_SAVE_EVERY_REQUEST = False

@@ -50,8 +50,6 @@ INSTALLED_APPS = [
     'corsheaders',
     # Django REST Framework
     'rest_framework',
-    # JWT token blacklist and rotation
-    'rest_framework_simplejwt.token_blacklist',
     'TrafficSenseApp',
 ]
 
@@ -181,37 +179,12 @@ PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ]
 }
 
-# --------------------------------------------------
-# SIMPLE JWT CONFIGURATION
-# --------------------------------------------------
-from datetime import timedelta
-JWT_SIGNING_KEY = os.getenv("JWT_SIGNING_KEY")
-if not JWT_SIGNING_KEY:
-    raise ImproperlyConfigured(
-        "JWT_SIGNING_KEY is missing from .env"
-    )
-SIMPLE_JWT = {
-    # Token lifetimes
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
-    # Refresh token rotation
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": True,
-    # Authentication tracking
-    "UPDATE_LAST_LOGIN": False,
-    # Signing configuration
-    "ALGORITHM": "HS256",
-    "SIGNING_KEY": JWT_SIGNING_KEY,
-    # Authorization header
-    "AUTH_HEADER_TYPES": ("Bearer",),
-}
 # --------------------------------------------------
 # CORS CONFIGURATION
 # --------------------------------------------------

@@ -1,7 +1,9 @@
+import json
 from unittest.mock import patch
 from decimal import Decimal
 from datetime import timedelta
-from django.test import TestCase
+from django.conf import settings
+from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.contrib.auth import get_user_model
@@ -16,6 +18,7 @@ from TrafficSenseApp.models import (
     BusinessMembership,
     OperationalArea,
     DeliveryTrip,
+    UserPortalPreference,
 )
 from TrafficSenseApp.api.views.nearby_reports import calculate_distance_km
 
@@ -3961,3 +3964,192 @@ class BusinessTrafficDisruptionsAPITests(APITestCase):
             response.data["summary"]["operational_area_count"],
             0,
         )
+
+class AuthenticationAPITests(TestCase):
+    def setUp(self):
+        # Enforce real CSRF validation in these tests.
+        self.client = Client(enforce_csrf_checks=True)
+        self.User = get_user_model()
+        self.user = self.User.objects.create_user(
+            username="auth_existing_user",
+            email="auth_existing@example.com",
+            password="ExistingSecurePass!2026",
+        )
+        self.csrf_url = reverse("csrf_token")
+        self.signup_url = reverse("signup_api")
+        self.login_url = reverse("login_api")
+        self.session_url = reverse("session_api")
+        self.logout_url = reverse("logout_api")
+    def get_csrf_token(self):
+        response = self.client.get(self.csrf_url)
+        self.assertEqual(response.status_code, 200)
+        return response.json()["csrfToken"]
+    def post_json(self, url, payload, include_csrf=True):
+        headers = {}
+        if include_csrf:
+            headers["HTTP_X_CSRFTOKEN"] = self.get_csrf_token()
+        return self.client.post(
+            url,
+            data=json.dumps(payload),
+            content_type="application/json",
+            **headers,
+        )
+    # --------------------------------
+    # CSRF
+    # --------------------------------
+    def test_csrf_endpoint_returns_token_and_cookie(self):
+        response = self.client.get(self.csrf_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("csrfToken", response.json())
+        self.assertIn(settings.CSRF_COOKIE_NAME, response.cookies)
+    def test_login_without_csrf_token_is_rejected(self):
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+            },
+            include_csrf=False,
+        )
+        self.assertEqual(response.status_code, 403)
+    # --------------------------------
+    # Registration
+    # --------------------------------
+    def test_signup_creates_user_and_portal_preference(self):
+        payload = {
+            "username": "new_auth_user",
+            "email": "new_auth_user@example.com",
+            "password": "RoadSafety!2026Strong",
+            "confirmPassword": "RoadSafety!2026Strong",
+            "accountPurpose": "business",
+        }
+        response = self.post_json(self.signup_url, payload)
+        self.assertEqual(response.status_code, 201)
+        user = self.User.objects.get(username="new_auth_user")
+        self.assertTrue(
+            user.check_password("RoadSafety!2026Strong")
+        )
+        preference = UserPortalPreference.objects.get(user=user)
+        self.assertEqual(
+            preference.preferred_portal,
+            UserPortalPreference.Portal.BUSINESS,
+        )
+        self.assertNotIn("password", response.json()["user"])
+    def test_signup_rejects_invalid_account_purpose(self):
+        payload = {
+            "username": "invalid_purpose_user",
+            "email": "invalid_purpose@example.com",
+            "password": "RoadSafety!2026Strong",
+            "confirmPassword": "RoadSafety!2026Strong",
+            "accountPurpose": "platform_admin",
+        }
+        response = self.post_json(self.signup_url, payload)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(
+            self.User.objects.filter(
+                username="invalid_purpose_user"
+            ).exists()
+        )
+    # --------------------------------
+    # Login and session
+    # --------------------------------
+    def test_login_with_username_creates_session(self):
+        UserPortalPreference.objects.create(
+            user=self.user,
+            preferred_portal=UserPortalPreference.Portal.BUSINESS,
+        )
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+                "rememberMe": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(
+            response.json()["user"]["preferredPortal"],
+            "business",
+        )
+        session_response = self.client.get(self.session_url)
+        self.assertEqual(session_response.status_code, 200)
+        self.assertTrue(session_response.json()["authenticated"])
+        self.assertEqual(
+            session_response.json()["user"]["username"],
+            self.user.username,
+        )
+    def test_login_with_case_insensitive_email(self):
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.email.upper(),
+                "password": "ExistingSecurePass!2026",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["user"]["username"],
+            self.user.username,
+        )
+    def test_invalid_password_is_rejected(self):
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "IncorrectPassword123!",
+            },
+        )
+        self.assertEqual(response.status_code, 401)
+    def test_login_without_remember_me_uses_browser_session(self):
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+                "rememberMe": False,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        session = self.client.session
+        self.assertTrue(session.get_expire_at_browser_close())
+    def test_login_with_remember_me_uses_configured_expiry(self):
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+                "rememberMe": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        session = self.client.session
+        self.assertFalse(session.get_expire_at_browser_close())
+        self.assertEqual(
+            session.get("_session_expiry"),
+            settings.SESSION_COOKIE_AGE,
+        )
+    def test_unauthenticated_user_cannot_access_session(self):
+        response = self.client.get(self.session_url)
+        self.assertEqual(response.status_code, 401)
+        self.assertFalse(response.json()["authenticated"])
+    # --------------------------------
+    # Logout
+    # --------------------------------
+    def test_logout_terminates_session(self):
+        login_response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+            },
+        )
+        self.assertEqual(login_response.status_code, 200)
+        logout_response = self.post_json(
+            self.logout_url,
+            {},
+        )
+        self.assertEqual(logout_response.status_code, 200)
+        session_response = self.client.get(self.session_url)
+        self.assertEqual(session_response.status_code, 401)
+        self.assertFalse(session_response.json()["authenticated"])

@@ -4189,6 +4189,93 @@ class AuthenticationAPITests(TestCase):
         self.assertEqual(response.status_code, 401)
         self.assertFalse(response.json()["authenticated"])
 
+    def test_axes_records_incorrect_password_attempt(self):
+        from axes.models import AccessAttempt
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "IncorrectPassword123!",
+            },
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertTrue(
+            AccessAttempt.objects.filter(
+                username=self.user.username
+            ).exists()
+        )
+
+    def test_axes_records_unknown_username_attempt(self):
+        from axes.models import AccessAttempt
+        unknown_username = "unknown_axes_user"
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": unknown_username,
+                "password": "IncorrectPassword123!",
+            },
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertTrue(
+            AccessAttempt.objects.filter(
+                username=unknown_username
+            ).exists()
+        )
+
+    def test_axes_locks_out_after_failure_limit(self):
+        for attempt_number in range(settings.AXES_FAILURE_LIMIT):
+            response = self.post_json(
+                self.login_url,
+                {
+                    "identity": self.user.username,
+                    "password": "IncorrectPassword123!",
+                },
+            )
+            if attempt_number < settings.AXES_FAILURE_LIMIT - 1:
+                self.assertEqual(response.status_code, 401)
+            else:
+                self.assertEqual(response.status_code, 429)
+                self.assertIn("Retry-After", response.headers)
+        # Even correct credentials should now be blocked.
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+            },
+        )
+        self.assertEqual(response.status_code, 429)
+
+    def test_axes_resets_failed_attempts_after_successful_login(self):
+        from axes.models import AccessAttempt
+        for _ in range(2):
+            response = self.post_json(
+                self.login_url,
+                {
+                    "identity": self.user.username,
+                    "password": "IncorrectPassword123!",
+                },
+            )
+            self.assertEqual(response.status_code, 401)
+        self.assertTrue(
+            AccessAttempt.objects.filter(
+                username=self.user.username
+            ).exists()
+        )
+        # A successful login should reset previous failures.
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            AccessAttempt.objects.filter(
+                username=self.user.username
+            ).exists()
+        )
     # --------------------------------
     # Logout
     # --------------------------------

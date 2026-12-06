@@ -78,3 +78,4 @@ cryptography==50.0.2
 django-allauth==65.22.1
 djangorestframework==3.18.3
 django-cors-headers==4.9.0
+django-axes[ipware]==9.1.0

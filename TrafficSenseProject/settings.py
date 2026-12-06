@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 import dj_database_url
 from dotenv import load_dotenv
+from datetime import timedelta
 from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -89,7 +90,13 @@ INSTALLED_APPS = [
     'corsheaders',
     # Django REST Framework
     'rest_framework',
+    'axes',
     'TrafficSenseApp',
+]
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend", # AxesStandaloneBackend: Checks whether the login attempt is blocked.
+    "django.contrib.auth.backends.ModelBackend", # ModelBackend: Performs the actual Django username/password authentication.
 ]
 
 MIDDLEWARE = [
@@ -101,6 +108,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'TrafficSenseProject.urls'
@@ -262,3 +270,16 @@ CSRF_COOKIE_SAMESITE = env_samesite(
 # Session lifetime
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # 14 days
 SESSION_SAVE_EVERY_REQUEST = False
+
+# --------------------------------------------------
+# DJANGO AXES - LOGIN BRUTE-FORCE PROTECTION
+# --------------------------------------------------
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [
+    ["username", "ip_address"],
+]
+AXES_RESET_ON_SUCCESS = True
+AXES_HTTP_RESPONSE_CODE = 429
+AXES_ENABLE_RETRY_AFTER_HEADER = True
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False

@@ -199,14 +199,19 @@ def login_api_view(request):
             )
             if email_matches.count() == 1:
                 candidate = email_matches.first()
-    # Verify the password using Django's authentication backend.
-    user = None
-    if candidate is not None:
-        user = authenticate(
-            request,
-            username=candidate.get_username(),
-            password=password,
-        ) # Checks whether the submitted credentials are valid.
+    # Authenticate using the canonical username when an account is found.
+    # For unknown accounts, still call authenticate() so Django emits
+    # user_login_failed and Axes can record the attempt.
+    authentication_username = (
+        candidate.get_username()
+        if candidate is not None
+        else identity
+    )
+    user = authenticate(
+        request,
+        username=authentication_username,
+        password=password,
+    ) # Checks whether the submitted credentials are valid.
     if user is None:
         return JsonResponse(
             {

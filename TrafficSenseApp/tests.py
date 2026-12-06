@@ -3980,6 +3980,7 @@ class AuthenticationAPITests(TestCase):
         self.login_url = reverse("login_api")
         self.session_url = reverse("session_api")
         self.logout_url = reverse("logout_api")
+
     def get_csrf_token(self):
         response = self.client.get(self.csrf_url)
         self.assertEqual(response.status_code, 200)
@@ -4002,6 +4003,30 @@ class AuthenticationAPITests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("csrfToken", response.json())
         self.assertIn(settings.CSRF_COOKIE_NAME, response.cookies)
+
+    def test_login_rotates_csrf_cookie(self):
+        # Obtain the anonymous user's CSRF token and cookie.
+        old_csrf_token = self.get_csrf_token()
+        old_csrf_cookie = self.client.cookies[
+            settings.CSRF_COOKIE_NAME
+        ].value
+        # Log in using the anonymous user's CSRF token.
+        response = self.client.post(
+            self.login_url,
+            data=json.dumps({
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+            }),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=old_csrf_token,
+        )
+        self.assertEqual(response.status_code, 200)
+        # Django should rotate the underlying CSRF cookie.
+        new_csrf_cookie = self.client.cookies[
+            settings.CSRF_COOKIE_NAME
+        ].value
+        self.assertNotEqual(old_csrf_cookie, new_csrf_cookie)
+
     def test_login_without_csrf_token_is_rejected(self):
         response = self.post_json(
             self.login_url,
@@ -4035,6 +4060,7 @@ class AuthenticationAPITests(TestCase):
             UserPortalPreference.Portal.BUSINESS,
         )
         self.assertNotIn("password", response.json()["user"])
+
     def test_signup_rejects_invalid_account_purpose(self):
         payload = {
             "username": "invalid_purpose_user",
@@ -4079,6 +4105,31 @@ class AuthenticationAPITests(TestCase):
             session_response.json()["user"]["username"],
             self.user.username,
         )
+
+    def test_login_rotates_anonymous_session_key(self):
+        # Create an anonymous session before login.
+        self.client.get(self.csrf_url)
+        anonymous_session_key = self.client.session.session_key
+        self.assertIsNotNone(anonymous_session_key)
+        # Log in using the existing anonymous session.
+        response = self.post_json(
+            self.login_url,
+            {
+                "identity": self.user.username,
+                "password": "ExistingSecurePass!2026",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        authenticated_session_key = self.client.session.session_key
+        # Django must replace the anonymous session key.
+        self.assertNotEqual(
+            anonymous_session_key,
+            authenticated_session_key,
+        )
+        self.assertTrue(
+            self.client.session.get("_auth_user_id")
+        )
+
     def test_login_with_case_insensitive_email(self):
         response = self.post_json(
             self.login_url,
@@ -4092,6 +4143,7 @@ class AuthenticationAPITests(TestCase):
             response.json()["user"]["username"],
             self.user.username,
         )
+
     def test_invalid_password_is_rejected(self):
         response = self.post_json(
             self.login_url,
@@ -4101,6 +4153,7 @@ class AuthenticationAPITests(TestCase):
             },
         )
         self.assertEqual(response.status_code, 401)
+
     def test_login_without_remember_me_uses_browser_session(self):
         response = self.post_json(
             self.login_url,
@@ -4113,6 +4166,7 @@ class AuthenticationAPITests(TestCase):
         self.assertEqual(response.status_code, 200)
         session = self.client.session
         self.assertTrue(session.get_expire_at_browser_close())
+
     def test_login_with_remember_me_uses_configured_expiry(self):
         response = self.post_json(
             self.login_url,
@@ -4129,10 +4183,12 @@ class AuthenticationAPITests(TestCase):
             session.get("_session_expiry"),
             settings.SESSION_COOKIE_AGE,
         )
+
     def test_unauthenticated_user_cannot_access_session(self):
         response = self.client.get(self.session_url)
         self.assertEqual(response.status_code, 401)
         self.assertFalse(response.json()["authenticated"])
+
     # --------------------------------
     # Logout
     # --------------------------------

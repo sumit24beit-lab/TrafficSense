@@ -3,11 +3,12 @@ from unittest.mock import patch
 from decimal import Decimal
 from datetime import timedelta
 from django.conf import settings
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.cache import caches
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from rest_framework.test import APITestCase
@@ -4075,6 +4076,58 @@ class AuthenticationAPITests(TestCase):
             self.User.objects.filter(
                 username="invalid_purpose_user"
             ).exists()
+        )
+
+    @override_settings(
+        CACHES={
+            "default": {
+                "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                "LOCATION": "trafficsense-test-default",
+            },
+            "ratelimit": {
+                "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                "LOCATION": "trafficsense-signup-ratelimit-tests",
+            },
+        },
+        RATELIMIT_USE_CACHE="ratelimit",
+    )
+    def test_signup_rate_limit_blocks_21st_request(self):
+        test_cache = caches["ratelimit"]
+        self.addCleanup(test_cache.clear)
+        payload = {
+            "username": "rate_limit_test_user",
+            "email": "rate_limit_test@example.com",
+            "password": "RoadSafety!2026Strong",
+            "confirmPassword": "RoadSafety!2026Strong",
+            "accountPurpose": "invalid_purpose",
+        }
+        # The first 20 requests should reach signup validation.
+        for request_number in range(20):
+            response = self.client.post(
+                self.signup_url,
+                data=json.dumps(payload),
+                content_type="application/json",
+                HTTP_X_CSRFTOKEN=self.get_csrf_token(),
+                REMOTE_ADDR="198.51.100.25",
+            )
+            self.assertEqual(
+                response.status_code,
+                400,
+                f"Request {request_number + 1} was unexpectedly rate-limited.",
+            )
+        # The 21st request should be rejected.
+        response = self.client.post(
+            self.signup_url,
+            data=json.dumps(payload),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.get_csrf_token(),
+            REMOTE_ADDR="198.51.100.25",
+        )
+        self.assertEqual(response.status_code, 429)
+        self.assertIn("Retry-After", response.headers)
+        self.assertGreater(
+            int(response.headers["Retry-After"]),
+            0,
         )
     # --------------------------------
     # Login and session

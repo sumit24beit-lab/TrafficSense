@@ -1,4 +1,5 @@
 import json
+from math import ceil
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.views.decorators.csrf import csrf_protect
@@ -14,6 +15,8 @@ from django.contrib.auth import (
     login as auth_login,
     logout as auth_logout,
 )
+from django_ratelimit.core import get_usage
+from django_ratelimit.decorators import ratelimit
 from django.views.decorators.cache import never_cache
 from .models import UserPortalPreference
 
@@ -27,7 +30,38 @@ def csrf_token_view(request):
 
 @require_POST
 @csrf_protect
+@ratelimit(
+    group="signup_api_view",
+    key="ip",
+    rate="20/h",
+    method="POST",
+    block=False,
+)
 def signup_api_view(request):
+    # Reject requests exceeding the signup rate limit.
+    if getattr(request, "limited", False):
+        usage = get_usage(
+            request=request,
+            group="signup_api_view",
+            key="ip",
+            rate="20/h",
+            method="POST",
+            increment=False,
+        )
+        retry_after = (
+            max(1, ceil(usage["time_left"]))
+            if usage
+            else 3600
+        )
+        response = JsonResponse(
+            {
+                "success": False,
+                "message": "Too many signup requests. Please try again later.",
+            },
+            status=429,
+        )
+        response["Retry-After"] = str(retry_after)
+        return response
     # Accept JSON requests only.
     if request.content_type != "application/json":
         return JsonResponse(

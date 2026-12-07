@@ -283,3 +283,26 @@ AXES_RESET_ON_SUCCESS = True
 AXES_HTTP_RESPONSE_CODE = 429
 AXES_ENABLE_RETRY_AFTER_HEADER = True
 AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+
+# --------------------------------------------------
+# REDIS CACHE - SIGNUP RATE LIMITING
+# --------------------------------------------------
+RATELIMIT_REDIS_URL = os.getenv("RATELIMIT_REDIS_URL")
+if not RATELIMIT_REDIS_URL:
+    if DEBUG:
+        RATELIMIT_REDIS_URL = "redis://127.0.0.1:6379/1"
+    else:
+        raise ImproperlyConfigured(
+            "RATELIMIT_REDIS_URL must be configured in production."
+        )
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    },
+    "ratelimit": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": RATELIMIT_REDIS_URL,
+        "KEY_PREFIX": "trafficsense-ratelimit",
+    },
+}
+RATELIMIT_USE_CACHE = "ratelimit"

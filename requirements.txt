@@ -79,3 +79,5 @@ django-allauth==65.22.1
 djangorestframework==3.18.3
 django-cors-headers==4.9.0
 django-axes[ipware]==9.1.0
+django-ratelimit==4.1.0
+redis==8.2.0
